@@ -75,7 +75,6 @@ flutter:
 
 
   assets:
-    - assets/
     - assets/bvella_logo.png
     - assets/acnee.jpg
     - assets/acnegel.jpg
@@ -110,19 +109,7 @@ flutter:
     - assets/triplewhitening.jpg
     - assets/Valentines.jpg
     - assets/Your.jpg
-  fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Poppins-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Poppins-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
+  # fonts: (removed during local setup because font files are not present)
    
    
        

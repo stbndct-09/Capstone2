@@ -1,3 +1,25 @@
+# Flutter app ignores (local)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+/.dart_tool/
+/.pub/
+/.pub-cache/
+ios/Pods/
+android/.gradle/
+local.properties
+flutter_*.png
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Firebase emulator
+.firebase/
+firebase-debug.log
 # Miscellaneous
 *.class
 *.log

@@ -1,7 +1,8 @@
 // firebase-config.js
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
-import { getDatabase } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+import { getDatabase, connectDatabaseEmulator } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+import { getAuth, onAuthStateChanged, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+import { getFunctions, connectFunctionsEmulator } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-functions.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
@@ -23,6 +24,22 @@ export const initializeFirebase = () => {
       app = initializeApp(firebaseConfig);
       db = getDatabase(app);
       auth = getAuth(app);
+      // Initialize Functions (optional, used if admin calls cloud functions)
+      const functions = getFunctions(app);
+
+      // If running locally, connect the SDK to the Firebase emulators
+      // This ensures admin pages talk to the local emulated backend instead of production.
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        try {
+          // default emulator ports (adjust if your emulators show different ports)
+          connectAuthEmulator(auth, 'http://localhost:9099');
+          connectDatabaseEmulator(db, 'localhost', 9000);
+          connectFunctionsEmulator(functions, 'localhost', 5001);
+          console.info('Connected Firebase SDK to local emulators (auth, database, functions)');
+        } catch (e) {
+          console.warn('Could not connect to emulators:', e);
+        }
+      }
       resolve();
     } catch (error) {
       console.error('Error initializing Firebase:', error);
@@ -46,6 +63,7 @@ export const requireAuth = () => {
 
 export const getDatabase = () => db;
 export const getAuth = () => auth;
+export const getFunctions = (appInstance = app) => getFunctions(appInstance);
 
 window.FirebaseConfig = {
   initializeFirebase,
