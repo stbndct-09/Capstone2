@@ -1,0 +1,13 @@
+node_modules/
+**/node_modules/
+packages/
+.packages
+.dart_tool/
+build/
+# Optional
+.pub-cache/
+*.log
+.env
+.DS_Store
+.vscode/
+.idea/
