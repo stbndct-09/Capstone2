@@ -1,13 +1,50 @@
+# Node
 node_modules/
 **/node_modules/
+
+# npm/yarn logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node package folders
 packages/
 .packages
+
+# Flutter / Dart
 .dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+.pub/
 build/
-# Optional
+# optional cache
 .pub-cache/
+
+# Logs, environment files
 *.log
 .env
+
+# Editor/IDE
 .DS_Store
 .vscode/
+.vscode/*
 .idea/
+*.iml
+
+# Android/IntelliJ
+.gradle/
+android/.gradle/
+local.properties
+
+# iOS
+DerivedData/
+ios/Pods/
+*.xcuserstate
+
+# Firebase emulator / local state
+.firebase/
+firebase-debug.log
+
+# Misc
+*.keystore
