@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Requests - Admin Dashboard</title>
+  <style>
+    :root {
+      --primary-pink: #c7708a;
+      --light-pink: #e8b5c7;
+      --hover-pink: #d18599;
+      --text-dark: #333;
+      --text-muted: #666;
+      --white: #fff;
+      --background-pink: #d698ab;
+      --success-green: #28a745;
+      --danger-red: #dc3545;
+      --warning-orange: #ffc107;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      background: var(--background-pink);
+      color: var(--text-dark);
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-pink), var(--light-pink));
+      color: var(--white);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 2px solid var(--light-pink);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card h3 {
+      font-size: 2rem;
+      color: var(--primary-pink);
+      margin-bottom: 10px;
+    }
+
+    .stat-card p {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      border: 2px solid var(--light-pink);
+      background: var(--white);
+      color: var(--text-dark);
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .filter-btn.active {
+      background: var(--primary-pink);
+      color: var(--white);
+      border-color: var(--primary-pink);
+    }
+
+    .filter-btn:hover {
+      background: var(--light-pink);
+      color: var(--white);
+    }
+
+    .requests-container {
+      background: var(--white);
+      border-radius: 15px;
+      border: 2px solid var(--light-pink);
+      overflow: hidden;
+    }
+
+    .request-item {
+      padding: 25px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: all 0.3s ease;
+    }
+
+    .request-item:hover {
+      background: #f8f9fa;
+    }
+
+    .request-item:last-child {
+      border-bottom: none;
+    }
+
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .request-type {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .request-type.cancel {
+      background: #ffebee;
+      color: var(--danger-red);
+    }
+
+    .request-type.reschedule {
+      background: #fff3e0;
+      color: var(--warning-orange);
+    }
+
+    .request-time {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .request-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      color: var(--text-dark);
+      font-weight: 500;
+    }
+
+    .request-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .approve-btn {
+      background: var(--success-green);
+      color: var(--white);
+    }
+
+    .approve-btn:hover {
+      background: #218838;
+      transform: translateY(-2px);
+    }
+
+    .reject-btn {
+      background: var(--danger-red);
+      color: var(--white);
+    }
+
+    .reject-btn:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+
+    .no-requests {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .no-requests i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--light-pink);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    .loading i {
+      font-size: 2rem;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 10px;
+      color: var(--white);
+      font-weight: 600;
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background: var(--success-green);
+    }
+
+    .notification.error {
+      background: var(--danger-red);
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        padding: 20px;
+      }
+
+      .request-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .request-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .filters {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+
+    <div class="content">
+      <!-- Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3 id="totalRequests" style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;vertical-align:middle;"><svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h6"/></svg></span>0</h3>
+          <p>Total Requests</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="pendingRequests" style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;vertical-align:middle;"><svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2l4-4"/></svg></span>0</h3>
+          <p>Pending</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="cancelRequests" style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;vertical-align:middle;"><svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8"/></svg></span>0</h3>
+          <p>Cancel Requests</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="rescheduleRequests" style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;vertical-align:middle;"><svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 3v4M8 3v4"/></svg></span>0</h3>
+          <p>Reschedule Requests</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All Requests</button>
+        <button class="filter-btn" data-filter="cancel">Cancel Requests</button>
+        <button class="filter-btn" data-filter="reschedule">Reschedule Requests</button>
+        <button class="filter-btn" data-filter="pending">Pending Only</button>
+      </div>
+
+      <!-- Requests List -->
+      <div class="requests-container">
+        <div id="requestsList">
+          <div class="loading">
+            <i>⏳</i>
+            <p>Loading approval requests...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div id="notification" class="notification"></div>
+
+  <!-- Firebase Setup -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    let currentFilter = 'all';
+    let allRequests = [];
+
+    // Check authentication
+    onAuthStateChanged(auth, (user) => {
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        window.location.href = 'log in.html';
+        return;
+      }
+      
+      loadApprovalRequests();
+    });
+
+    function loadApprovalRequests() {
+      const requestsRef = ref(db, 'admin_notifications');
+      
+      onValue(requestsRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          allRequests = Object.entries(data).map(([key, value]) => ({
+            id: key,
+            ...value
+          })).filter(request => 
+            (request.type === 'cancel_request' || request.type === 'reschedule_request') &&
+            request.status === 'pending' && // Only show pending requests
+            !request.processed // Exclude processed requests
+          );
+          
+          updateStats();
+          renderRequests();
+        } else {
+          allRequests = [];
+          updateStats();
+          renderRequests();
+        }
+      });
+    }
+
+    function updateStats() {
+      const total = allRequests.length;
+      const pending = allRequests.filter(r => r.status === 'pending').length;
+      const cancel = allRequests.filter(r => r.type === 'cancel_request').length;
+      const reschedule = allRequests.filter(r => r.type === 'reschedule_request').length;
+
+      document.getElementById('totalRequests').textContent = total;
+      document.getElementById('pendingRequests').textContent = pending;
+      document.getElementById('cancelRequests').textContent = cancel;
+      document.getElementById('rescheduleRequests').textContent = reschedule;
+    }
+
+    function renderRequests() {
+      const container = document.getElementById('requestsList');
+      
+      if (allRequests.length === 0) {
+        container.innerHTML = `
+          <div class="no-requests">
+            <i>📝</i>
+            <h3>No approval requests found</h3>
+            <p>All requests have been processed or no new requests are available.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let filteredRequests = allRequests;
+      
+      if (currentFilter === 'cancel') {
+        filteredRequests = allRequests.filter(r => r.type === 'cancel_request');
+      } else if (currentFilter === 'reschedule') {
+        filteredRequests = allRequests.filter(r => r.type === 'reschedule_request');
+      } else if (currentFilter === 'pending') {
+        filteredRequests = allRequests.filter(r => r.status === 'pending' && !r.processed);
+      }
+
+      if (filteredRequests.length === 0) {
+        container.innerHTML = `
+          <div class="no-requests">
+            <i>🔍</i>
+            <h3>No requests match the current filter</h3>
+            <p>Try changing the filter to see more requests.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredRequests.map(request => `
+        <div class="request-item">
+          <div class="request-header">
+            <div class="request-type ${request.type === 'cancel_request' ? 'cancel' : 'reschedule'}">
+              ${request.type === 'cancel_request' ? '❌ Cancel Request' : '🔄 Reschedule Request'}
+            </div>
+            <div class="request-time">
+              ${new Date(request.requestedAt).toLocaleString('en-GB', { hour12: false })}
+            </div>
+          </div>
+          
+          <div class="request-details">
+            <div class="detail-item">
+              <div class="detail-label">Customer</div>
+              <div class="detail-value">${request.customerName || 'Unknown'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Service</div>
+              <div class="detail-value">${request.service || 'Unknown Service'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Original Date</div>
+              <div class="detail-value">${request.originalDate || request.date || 'N/A'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Original Time</div>
+              <div class="detail-value">${request.originalTime || request.time || 'N/A'}</div>
+            </div>
+            ${request.newDate ? `
+            <div class="detail-item">
+              <div class="detail-label">New Date</div>
+              <div class="detail-value">${request.newDate}</div>
+            </div>
+            ` : ''}
+            ${request.newTime ? `
+            <div class="detail-item">
+              <div class="detail-label">New Time</div>
+              <div class="detail-value">${request.newTime}</div>
+            </div>
+            ` : ''}
+            <div class="detail-item">
+              <div class="detail-label">Price</div>
+              <div class="detail-value">₱${Number(request.price || 0).toFixed(2)}</div>
+            </div>
+          </div>
+          
+          <div class="request-actions">
+            <button class="action-btn reject-btn" onclick="handleRequest('${request.id}', 'rejected')">
+              ❌ Reject
+            </button>
+            <button class="action-btn approve-btn" onclick="handleRequest('${request.id}', 'approved')">
+              ✅ Approve
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleRequest(requestId, action) {
+      try {
+        const request = allRequests.find(r => r.id === requestId);
+        if (!request) return;
+
+        console.log(`Processing ${action} for request ${requestId}:`, request);
+
+        // Update the notification status to processed
+        await update(ref(db, `admin_notifications/${requestId}`), {
+          status: action === 'approved' ? 'approved' : 'rejected',
+          processedAt: new Date().toISOString(),
+          processedBy: 'Admin',
+          actionTaken: action,
+          processed: true // Mark as processed to prevent re-display
+        });
+
+        console.log(`Request ${requestId} marked as processed with action: ${action}`);
+
+        if (action === 'approved') {
+          // Update the user's appointment
+          await updateUserAppointment(request, action);
+        } else if (action === 'rejected') {
+          // Update the user's appointment to show rejection
+          await updateUserAppointment(request, action);
+        }
+
+        showNotification(`Request ${action} successfully! The notification has been recorded and will not display again.`, 'success');
+        
+        // Remove the processed request from the current view immediately
+        allRequests = allRequests.filter(r => r.id !== requestId);
+        updateStats();
+        renderRequests();
+        
+      } catch (error) {
+        console.error('Error handling request:', error);
+        showNotification('Error processing request', 'error');
+      }
+    }
+
+    async function updateUserAppointment(request, action) {
+      try {
+        const userAppointmentRef = ref(db, `user_appointments/${request.customerId}/${request.appointmentId}`);
+        const snapshot = await get(userAppointmentRef);
+        
+        if (snapshot.exists()) {
+          const appointmentData = snapshot.val();
+          
+          if (action === 'approved') {
+            if (request.type === 'cancel_request') {
+              // Update appointment status to cancelled
+              await update(userAppointmentRef, {
+                status: 'cancelled',
+                cancelledAt: new Date().toISOString(),
+                cancelledBy: 'Admin'
+              });
+            } else if (request.type === 'reschedule_request') {
+              // Update appointment with new date and time
+              await update(userAppointmentRef, {
+                status: 'rescheduled',
+                date: request.newDate,
+                time: request.newTime,
+                rescheduledAt: new Date().toISOString(),
+                rescheduledBy: 'Admin',
+                originalDate: request.originalDate,
+                originalTime: request.originalTime
+              });
+            }
+          } else if (action === 'rejected') {
+            // Revert appointment status back to scheduled and mark as rejected
+            await update(userAppointmentRef, {
+              status: 'scheduled',
+              approvalRejected: true,
+              rejectedAt: new Date().toISOString(),
+              rejectedBy: 'Admin',
+              rejectionReason: 'Admin rejected the request',
+              // Remove approval-related fields
+              approvalType: null,
+              requestedAt: null,
+              requestedNewDate: null,
+              requestedNewTime: null
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error updating user appointment:', error);
+      }
+    }
+
+    function showNotification(message, type) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = `notification ${type} show`;
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Filter functionality
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('filter-btn')) {
+        // Remove active class from all buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        
+        // Add active class to clicked button
+        e.target.classList.add('active');
+        
+        // Update current filter
+        currentFilter = e.target.dataset.filter;
+        
+        // Re-render requests
+        renderRequests();
+      }
+    });
+
+    // Make functions globally available
+    window.handleRequest = handleRequest;
+  </script>
+</body>
+</html>

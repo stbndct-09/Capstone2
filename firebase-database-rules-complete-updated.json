@@ -1,0 +1,251 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    
+    "admins": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "therapist": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      }
+    },
+
+    "authorized_therapists": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      }
+    },
+
+    "customer_authentication": {
+      "$uid": {
+        ".read": "auth != null && $uid == auth.uid",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "customer_accounts": {
+      "$uid": {
+        ".read": "auth != null && $uid == auth.uid",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "services": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "products": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "appointments": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "consultations": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "user_appointments": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_consultations": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_reservations": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_bookmarks": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_service_cart": {
+      "$uid": {
+        ".read": "auth != null && $uid == auth.uid",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_product_cart": {
+      "$uid": {
+        ".read": "auth != null && $uid == auth.uid",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "user_notifications": {
+      "$uid": {
+        ".read": "auth != null && ($uid == auth.uid || auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1')",
+        ".write": "auth != null && $uid == auth.uid"
+      }
+    },
+
+    "ratings": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "stockHistory": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "serviceHistory": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "appointmentHistory": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "reservations": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "inventory": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      "servicesCompleted": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      },
+      "appointmentsRescheduled": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      },
+      "appointmentsFailed": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      },
+      "reservationsCompleted": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      },
+      "reservationsFailed": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      },
+      "reservationsActive": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      }
+    },
+
+    "promotions": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      "archived": {
+        ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+        ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+      }
+    },
+
+    "bookingWindow": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "consultationBookingWindow": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "consultationDailyLimits": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "consultationHourlyLimits": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "dailyLimits": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "hourlyLimits": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "dailyCounts": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "hourlyCounts": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "admin_notifications": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "system_settings": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "analytics": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "backup": {
+      ".read": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'",
+      ".write": "auth != null && auth.uid == 'INyEXlrNO0eJO0mnq8S7v7zpw0r1'"
+    },
+
+    "test": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+
+    "verification_codes": {
+      ".read": false,
+      ".write": false
+    },
+
+    "email_verification_tokens": {
+      ".read": false,
+      ".write": false
+    },
+
+    "password_reset_tokens": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

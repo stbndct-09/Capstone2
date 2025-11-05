@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ratings Management</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getDatabase, ref, onValue, off } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+    
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com", 
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+    
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    // Check authentication
+    onAuthStateChanged(auth, (user) => {
+      if (user && allowedAdminUids.includes(user.uid)) {
+        // User is authenticated and is an admin
+        console.log('Admin authenticated:', user.email);
+        // Make database available globally
+        window.database = database;
+        
+        // Hide loading message and show main content
+        document.getElementById('loadingMessage').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+        
+        // Load product ratings by default after authentication
+        loadProductRatings();
+      } else {
+        // User is not authenticated or not an admin
+        console.log('Not authenticated or not admin');
+        // Redirect to login page
+        window.location.href = 'log in.html';
+      }
+    });
+  </script>
+  
+  <style>
+    :root {
+      --primary-pink: #e295b7;
+      --soft-pink: #f8cdda;
+      --light-pink: #fcefee;
+      --accent-pink: #d1839e;
+      --white: #ffffff;
+      --gray: #6c757d;
+      --light-gray: #f5f5f5;
+      --border-gray: #e9ecef;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --info: #17a2b8;
+      --dark: #343a40;
+      --gold: #ffd700;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.12);
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.15);
+      --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+      --border-radius: 16px;
+      --border-radius-sm: 12px;
+      --border-radius-lg: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient-primary: linear-gradient(135deg, var(--primary-pink) 0%, var(--accent-pink) 100%);
+      --gradient-soft: linear-gradient(135deg, var(--soft-pink) 0%, var(--light-pink) 100%);
+      --gradient-bg: linear-gradient(135deg, var(--light-gray) 0%, #f1f3f5 100%);
+      --gradient-gold: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--gradient-bg);
+      color: var(--gray);
+      line-height: 1.6;
+      padding: 32px;
+      min-height: 100vh;
+      font-size: 15px;
+    }
+
+    /* Luxury Page Header */
+    .page-header {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 40px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+      border: 1px solid var(--border-gray);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .page-header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .page-header p {
+      color: var(--gray);
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    /* Loading Message */
+    #loadingMessage {
+      text-align: center;
+      padding: 80px;
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-gray);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #loadingMessage::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    #loadingMessage p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      margin-bottom: 20px;
+    }
+
+    #loadingMessage .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border-gray);
+      border-top: 4px solid var(--primary-pink);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Navigation Buttons */
+    .btn-container {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 32px;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .nav-btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .nav-btn.active {
+      background: var(--gradient-primary);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(226, 149, 183, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:not(.active) {
+      background: var(--white);
+      color: var(--gray);
+      border: 2px solid var(--border-gray);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-btn:not(.active):hover {
+      border-color: var(--primary-pink);
+      color: var(--primary-pink);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-btn i {
+      font-size: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Ratings Container */
+    .ratings-container {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-gray);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ratings-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .ratings-container h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      margin: 0 0 32px 0;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Statistics Card */
+    .stats-card {
+      background: var(--gradient-soft);
+      padding: 24px;
+      border-radius: var(--border-radius);
+      border: 1px solid rgba(226, 149, 183, 0.2);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stats-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+
+    .stats-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      margin: 0 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 16px;
+      background: var(--white);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid rgba(226, 149, 183, 0.1);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Rating Item Cards */
+    .rating-item {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 24px;
+      margin-bottom: 20px;
+      border-radius: var(--border-radius);
+      border: 1px solid var(--border-gray);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rating-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .rating-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(226, 149, 183, 0.3);
+    }
+
+    .rating-item:hover::before {
+      transform: scaleX(1);
+    }
+
+    .rating-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Image Styling */
+    .service-image,
+    .product-image {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: var(--border-radius-sm);
+      border: 2px solid var(--border-gray);
+      transition: var(--transition);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-image:hover,
+    .product-image:hover {
+      transform: scale(1.05);
+      border-color: var(--primary-pink);
+      box-shadow: var(--shadow-md);
+    }
+
+    .service-placeholder,
+    .product-placeholder {
+      width: 100px;
+      height: 100px;
+      background: var(--gradient-soft);
+      border-radius: var(--border-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(226, 149, 183, 0.2);
+      transition: var(--transition);
+      flex-shrink: 0;
+      color: var(--primary-pink);
+      font-size: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-placeholder:hover,
+    .product-placeholder:hover {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      color: var(--white);
+      transform: scale(1.05);
+    }
+
+    /* Rating Info */
+    .rating-info {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rating-details {
+      flex: 1;
+    }
+
+    .rating-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 0 0 8px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .rating-subtitle {
+      font-size: 14px;
+      color: var(--gray);
+      margin: 4px 0;
+      font-weight: 500;
+    }
+
+    .rating-meta {
+      font-size: 12px;
+      color: var(--gray);
+      margin: 4px 0;
+      opacity: 0.8;
+    }
+
+    .rating-price {
+      font-size: 12px;
+      color: var(--primary-pink);
+      font-weight: 600;
+      margin-top: 8px;
+      padding: 4px 8px;
+      background: rgba(226, 149, 183, 0.1);
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    /* Stars Display */
+    .rating-display {
+      text-align: center;
+      padding: 16px;
+      background: var(--gradient-soft);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid rgba(226, 149, 183, 0.2);
+      min-width: 120px;
+    }
+
+    .stars {
+      font-size: 28px;
+      color: var(--gold);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 8px;
+      display: block;
+      letter-spacing: 2px;
+    }
+
+    .rating-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-pink);
+      margin: 0;
+    }
+
+    /* Empty State */
+    .no-ratings {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--gray);
+    }
+
+    .no-ratings i {
+      font-size: 4rem;
+      color: var(--primary-pink);
+      margin-bottom: 24px;
+      opacity: 0.7;
+    }
+
+    .no-ratings h3 {
+      font-size: 1.5rem;
+      color: var(--primary-pink);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .no-ratings p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .no-ratings .stats-text {
+      font-size: 14px;
+      color: var(--gray);
+      background: var(--light-gray);
+      padding: 12px 20px;
+      border-radius: var(--border-radius-sm);
+      margin-top: 20px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--gray);
+    }
+
+    .loading i {
+      font-size: 3rem;
+      color: var(--primary-pink);
+      margin-bottom: 16px;
+      animation: spin 2s linear infinite;
+    }
+
+    .loading p {
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    /* Enhanced Rating Categories */
+    .rating-category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--gradient-primary);
+      color: var(--white);
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(226, 149, 183, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 20px;
+      }
+
+      .page-header {
+        padding: 32px 24px;
+      }
+
+      .page-header h1 {
+        font-size: 2.5rem;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .btn-container {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .nav-btn {
+        min-width: auto;
+        width: 100%;
+      }
+
+      .ratings-container {
+        padding: 24px;
+      }
+
+      .rating-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .rating-info {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .service-image,
+      .product-image,
+      .service-placeholder,
+      .product-placeholder {
+        width: 80px;
+        height: 80px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-header h1 {
+        font-size: 2rem;
+      }
+
+      .ratings-container {
+        padding: 20px;
+      }
+
+      .rating-item {
+        padding: 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .no-ratings {
+        padding: 60px 20px;
+      }
+
+      .no-ratings i {
+        font-size: 3rem;
+      }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary-pink);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-pink);
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Message -->
+  <div id="loadingMessage">
+    <div class="page-header">
+      <h1><i class="fas fa-star"></i> Ratings Management</h1>
+      <p>Authenticating your access...</p>
+    </div>
+    <div class="loading-spinner"></div>
+  </div>
+  
+  <!-- Main Content -->
+  <div id="mainContent" style="display: none;">
+    <!-- Page Header -->
+
+
+    <!-- Navigation Buttons -->
+    <div class="btn-container">
+      <button id="productBtn" class="nav-btn active">
+        <i class="fas fa-box"></i>
+        <span>Product Ratings</span>
+      </button>
+      <button id="serviceBtn" class="nav-btn">
+        <i class="fas fa-spa"></i>
+        <span>Service Ratings</span>
+      </button>
+    </div>
+
+    <!-- Product Ratings Container -->
+    <div id="productContainer" class="ratings-container" style="display: block;">
+      <h2><i class="fas fa-box"></i> Product Ratings</h2>
+      <div class="loading">
+        <i class="fas fa-spinner"></i>
+        <p>Loading product ratings...</p>
+      </div>
+    </div>
+
+    <!-- Service Ratings Container -->
+    <div id="serviceContainer" class="ratings-container" style="display: none;">
+      <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+      <div class="loading">
+        <i class="fas fa-spinner"></i>
+        <p>Loading service ratings...</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ref, onValue } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+    
+    const productBtn = document.getElementById('productBtn');
+    const serviceBtn = document.getElementById('serviceBtn');
+    const productContainer = document.getElementById('productContainer');
+    const serviceContainer = document.getElementById('serviceContainer');
+
+    productBtn.addEventListener('click', () => {
+      // Update button states
+      productBtn.classList.add('active');
+      serviceBtn.classList.remove('active');
+      
+      // Update container visibility
+      productContainer.style.display = 'block';
+      serviceContainer.style.display = 'none';
+      
+      loadProductRatings();
+    });
+
+    serviceBtn.addEventListener('click', () => {
+      // Update button states
+      serviceBtn.classList.add('active');
+      productBtn.classList.remove('active');
+      
+      // Update container visibility
+      serviceContainer.style.display = 'block';
+      productContainer.style.display = 'none';
+      
+      loadServiceRatings();
+    });
+
+    // Load product ratings from user_reservations
+    function loadProductRatings() {
+      if (!window.database) {
+        console.log('Database not ready yet');
+        return;
+      }
+
+      const productContainer = document.getElementById('productContainer');
+      
+      // Show loading state
+      productContainer.innerHTML = `
+        <h2><i class="fas fa-box"></i> Product Ratings</h2>
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          <p>Loading product ratings...</p>
+        </div>
+      `;
+
+      // First load products data to get images
+      const productsRef = ref(window.database, 'products');
+      onValue(productsRef, (productsSnapshot) => {
+        const productsData = productsSnapshot.val();
+        console.log('Products data loaded:', productsData);
+
+        const userReservationsRef = ref(window.database, 'user_reservations');
+        onValue(userReservationsRef, (snapshot) => {
+        const data = snapshot.val();
+        console.log('Raw user_reservations data:', data);
+        
+        if (data) {
+          // Clear existing content except header
+          productContainer.innerHTML = `<h2><i class="fas fa-box"></i> Product Ratings</h2>`;
+          
+          // Collect all ratings from all users
+          const allRatings = [];
+          let totalReservations = 0;
+          let completedReservations = 0;
+          let ratedReservations = 0;
+          
+          Object.values(data).forEach(userReservations => {
+            if (userReservations) {
+              Object.values(userReservations).forEach(reservation => {
+                totalReservations++;
+                if (reservation.status === 'completed') {
+                  completedReservations++;
+                  if (reservation.rating) {
+                    ratedReservations++;
+                    allRatings.push({
+                      product: reservation.productName || 'Unknown Product',
+                      rating: reservation.rating,
+                      customerName: reservation.customerName || 'Unknown Customer',
+                      ratedAt: reservation.ratedAt,
+                      reservationDate: reservation.reservationDate,
+                      quantity: reservation.quantity || 1,
+                      totalPrice: reservation.totalPrice || 0,
+                      productId: reservation.productId || ''
+                    });
+                  }
+                }
+              });
+            }
+          });
+          
+          console.log(`Total reservations: ${totalReservations}`);
+          console.log(`Completed reservations: ${completedReservations}`);
+          console.log(`Rated reservations: ${ratedReservations}`);
+          console.log('All product ratings collected:', allRatings);
+          
+          if (allRatings.length > 0) {
+            // Add summary statistics
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'stats-card';
+            summaryDiv.innerHTML = `
+              <h3><i class="fas fa-chart-bar"></i> Product Rating Statistics</h3>
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <span class="stat-value">${totalReservations}</span>
+                  <span class="stat-label">Total Reservations</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${completedReservations}</span>
+                  <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${ratedReservations}</span>
+                  <span class="stat-label">Rated</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${completedReservations > 0 ? ((ratedReservations / completedReservations) * 100).toFixed(1) : 0}%</span>
+                  <span class="stat-label">Rating Rate</span>
+                </div>
+              </div>
+            `;
+            productContainer.appendChild(summaryDiv);
+            
+            // Group ratings by product
+            const productGroups = {};
+            allRatings.forEach(rating => {
+              const productName = rating.product;
+              if (!productGroups[productName]) {
+                productGroups[productName] = [];
+              }
+              productGroups[productName].push(rating);
+            });
+
+            // Sort products by average rating (highest first)
+            const sortedProducts = Object.keys(productGroups).sort((a, b) => {
+              const avgA = productGroups[a].reduce((sum, r) => sum + r.rating, 0) / productGroups[a].length;
+              const avgB = productGroups[b].reduce((sum, r) => sum + r.rating, 0) / productGroups[b].length;
+              return avgB - avgA;
+            });
+
+            // Display each product with its average rating
+            sortedProducts.forEach(productName => {
+              const ratings = productGroups[productName];
+              const avgRating = ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
+              const latestRating = ratings.sort((a, b) => new Date(b.ratedAt) - new Date(a.ratedAt))[0];
+              
+              // Find product data to get image
+              let productData = null;
+              if (productsData) {
+                Object.values(productsData).forEach(product => {
+                  if (product.name === productName) {
+                    productData = product;
+                  }
+                });
+              }
+              
+              const productImage = productData?.img || productData?.imageUrl || '';
+              
+              const productDiv = document.createElement('div');
+              productDiv.className = 'rating-item';
+              
+              productDiv.innerHTML = `
+                <div class="rating-content">
+                  <div>
+                    ${productImage ? 
+                      `<img src="${productImage}" alt="${productName}" class="product-image">` :
+                      `<div class="product-placeholder">
+                        <i class="fas fa-box"></i>
+                      </div>`
+                    }
+                  </div>
+                  <div class="rating-info">
+                    <div class="rating-details">
+                      <div class="rating-category-badge">Product</div>
+                      <h3 class="rating-title">${productName}</h3>
+                      <div class="rating-subtitle">
+                        ${ratings.length} rating${ratings.length !== 1 ? 's' : ''} • Average: ${avgRating.toFixed(1)}/5
+                      </div>
+                      <div class="rating-meta">
+                        Latest: ${latestRating.customerName} • ${new Date(latestRating.ratedAt).toLocaleDateString()}
+                      </div>
+                      ${productData ? `
+                        <div class="rating-price">
+                          Price: ₱${productData.price || 'N/A'} • Category: ${productData.category || 'N/A'}
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div class="rating-display">
+                      <span class="stars">${renderStars(Math.round(avgRating))}</span>
+                      <div class="rating-value">${avgRating.toFixed(1)}/5</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+              productContainer.appendChild(productDiv);
+            });
+          } else {
+            productContainer.innerHTML = `
+              <h2><i class="fas fa-box"></i> Product Ratings</h2>
+              <div class="no-ratings">
+                <i class="fas fa-inbox"></i>
+                <h3>No Product Ratings Yet</h3>
+                <p>Complete some product reservations and rate them to see ratings here.</p>
+                <div class="stats-text">
+                  <strong>Statistics:</strong> ${totalReservations} total reservations, ${completedReservations} completed, ${ratedReservations} rated
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          productContainer.innerHTML = `
+            <h2><i class="fas fa-box"></i> Product Ratings</h2>
+            <div class="no-ratings">
+              <i class="fas fa-database"></i>
+              <h3>No Data Found</h3>
+              <p>No product reservations found in the database.</p>
+            </div>
+          `;
+        }
+        }, (error) => {
+          console.error('Error loading product ratings:', error);
+          productContainer.innerHTML = `
+            <h2><i class="fas fa-box"></i> Product Ratings</h2>
+            <div class="no-ratings">
+              <i class="fas fa-exclamation-triangle"></i>
+              <h3>Error Loading Ratings</h3>
+              <p>Please try again later.</p>
+            </div>
+          `;
+        });
+      }, (error) => {
+        console.error('Error loading products:', error);
+        productContainer.innerHTML = `
+          <h2><i class="fas fa-box"></i> Product Ratings</h2>
+          <div class="no-ratings">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Error Loading Products Data</h3>
+            <p>Please try again later.</p>
+          </div>
+        `;
+      });
+    }
+
+    // Load service ratings from user_appointments
+    function loadServiceRatings() {
+      if (!window.database) {
+        console.log('Database not ready yet');
+        return;
+      }
+
+      const serviceContainer = document.getElementById('serviceContainer');
+      
+      // Show loading state
+      serviceContainer.innerHTML = `
+        <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          <p>Loading service ratings...</p>
+        </div>
+      `;
+
+      // Load services data first
+      const servicesRef = ref(window.database, 'services');
+      onValue(servicesRef, (servicesSnapshot) => {
+        const servicesData = servicesSnapshot.val() || {};
+        console.log('Services data loaded:', servicesData);
+
+        const userAppointmentsRef = ref(window.database, 'user_appointments');
+        onValue(userAppointmentsRef, (snapshot) => {
+        const data = snapshot.val();
+        console.log('Raw user_appointments data:', data);
+        
+        if (data) {
+          // Clear existing content except header
+          serviceContainer.innerHTML = `<h2><i class="fas fa-spa"></i> Service Ratings</h2>`;
+          
+          // Collect all ratings from all users
+          const allRatings = [];
+          let totalAppointments = 0;
+          let completedAppointments = 0;
+          let ratedAppointments = 0;
+          
+          Object.values(data).forEach(userAppointments => {
+            if (userAppointments) {
+              Object.values(userAppointments).forEach(appointment => {
+                totalAppointments++;
+                if (appointment.status === 'completed') {
+                  completedAppointments++;
+                  if (appointment.rating) {
+                    ratedAppointments++;
+                    allRatings.push({
+                      service: appointment.service || 'Unknown Service',
+                      rating: appointment.rating,
+                      customerName: appointment.customerName || 'Unknown Customer',
+                      ratedAt: appointment.ratedAt,
+                      appointmentDate: appointment.date,
+                      appointmentTime: appointment.time,
+                      serviceId: appointment.serviceId || '',
+                      servicePrice: appointment.price || 0
+                    });
+                  }
+                }
+              });
+            }
+          });
+          
+          console.log(`Total appointments: ${totalAppointments}`);
+          console.log(`Completed appointments: ${completedAppointments}`);
+          console.log(`Rated appointments: ${ratedAppointments}`);
+          console.log('All ratings collected:', allRatings);
+          
+          if (allRatings.length > 0) {
+            // Add summary statistics
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'stats-card';
+            summaryDiv.innerHTML = `
+              <h3><i class="fas fa-chart-bar"></i> Service Rating Statistics</h3>
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <span class="stat-value">${totalAppointments}</span>
+                  <span class="stat-label">Total Appointments</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${completedAppointments}</span>
+                  <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${ratedAppointments}</span>
+                  <span class="stat-label">Rated</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">${completedAppointments > 0 ? ((ratedAppointments / completedAppointments) * 100).toFixed(1) : 0}%</span>
+                  <span class="stat-label">Rating Rate</span>
+                </div>
+              </div>
+            `;
+            serviceContainer.appendChild(summaryDiv);
+            
+            // Group ratings by service
+            const serviceGroups = {};
+            allRatings.forEach(rating => {
+              const serviceName = rating.service;
+              if (!serviceGroups[serviceName]) {
+                serviceGroups[serviceName] = [];
+              }
+              serviceGroups[serviceName].push(rating);
+            });
+
+            // Sort services by average rating (highest first)
+            const sortedServices = Object.keys(serviceGroups).sort((a, b) => {
+              const avgA = serviceGroups[a].reduce((sum, r) => sum + r.rating, 0) / serviceGroups[a].length;
+              const avgB = serviceGroups[b].reduce((sum, r) => sum + r.rating, 0) / serviceGroups[b].length;
+              return avgB - avgA;
+            });
+
+            // Display each service with its average rating
+            sortedServices.forEach(serviceName => {
+              const ratings = serviceGroups[serviceName];
+              const avgRating = ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
+              const latestRating = ratings.sort((a, b) => new Date(b.ratedAt) - new Date(a.ratedAt))[0];
+              
+              // Find service data by name
+              let serviceData = null;
+              for (const [serviceId, service] of Object.entries(servicesData)) {
+                if (service.name === serviceName) {
+                  serviceData = { id: serviceId, ...service };
+                  break;
+                }
+              }
+              
+              const serviceDiv = document.createElement('div');
+              serviceDiv.className = 'rating-item';
+              
+              // Service image
+              const serviceImage = serviceData?.img || serviceData?.imageUrl || '';
+              
+              serviceDiv.innerHTML = `
+                <div class="rating-content">
+                  <div>
+                    ${serviceImage ? 
+                      `<img src="${serviceImage}" alt="${serviceName}" class="service-image">` :
+                      `<div class="service-placeholder">
+                        <i class="fas fa-spa"></i>
+                      </div>`
+                    }
+                  </div>
+                  <div class="rating-info">
+                    <div class="rating-details">
+                      <div class="rating-category-badge">Service</div>
+                      <h3 class="rating-title">${serviceName}</h3>
+                      <div class="rating-subtitle">
+                        ${ratings.length} rating${ratings.length !== 1 ? 's' : ''} • Average: ${avgRating.toFixed(1)}/5
+                      </div>
+                      <div class="rating-meta">
+                        Latest: ${latestRating.customerName} • ${new Date(latestRating.ratedAt).toLocaleDateString()}
+                      </div>
+                      ${serviceData ? `
+                        <div class="rating-price">
+                          Price: ₱${serviceData.price || 'N/A'} • Duration: ${serviceData.duration || 'N/A'} ${serviceData.durationUnit || 'minutes'}
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div class="rating-display">
+                      <span class="stars">${renderStars(Math.round(avgRating))}</span>
+                      <div class="rating-value">${avgRating.toFixed(1)}/5</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+              serviceContainer.appendChild(serviceDiv);
+            });
+          } else {
+            serviceContainer.innerHTML = `
+              <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+              <div class="no-ratings">
+                <i class="fas fa-inbox"></i>
+                <h3>No Service Ratings Yet</h3>
+                <p>Complete some appointments and rate them to see ratings here.</p>
+                <div class="stats-text">
+                  <strong>Statistics:</strong> ${totalAppointments} total appointments, ${completedAppointments} completed, ${ratedAppointments} rated
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          serviceContainer.innerHTML = `
+            <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+            <div class="no-ratings">
+              <i class="fas fa-database"></i>
+              <h3>No Data Found</h3>
+              <p>No appointments found in the database.</p>
+            </div>
+          `;
+        }
+        }, (error) => {
+          console.error('Error loading service ratings:', error);
+          serviceContainer.innerHTML = `
+            <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+            <div class="no-ratings">
+              <i class="fas fa-exclamation-triangle"></i>
+              <h3>Error Loading Ratings</h3>
+              <p>Please try again later.</p>
+            </div>
+          `;
+        });
+      }, (error) => {
+        console.error('Error loading services:', error);
+        serviceContainer.innerHTML = `
+          <h2><i class="fas fa-spa"></i> Service Ratings</h2>
+          <div class="no-ratings">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Error Loading Services Data</h3>
+            <p>Please try again later.</p>
+          </div>
+        `;
+      });
+    }
+
+    // Render stars based on rating
+    function renderStars(rating) {
+      return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    }
+
+    // Initialize when database is ready
+    function initializeRatings() {
+      if (window.database) {
+        loadProductRatings();
+      } else {
+        setTimeout(initializeRatings, 100);
+      }
+    }
+
+    // Start loading ratings
+    initializeRatings();
+  </script>
+</body>
+</html>

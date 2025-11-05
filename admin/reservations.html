@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservation Management</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <style>
+  :root {
+      --primary-pink: #e295b7;
+      --soft-pink: #f8cdda;
+      --light-pink: #fcefee;
+      --accent-pink: #d1839e;
+      --white: #ffffff;
+      --gray: #6c757d;
+      --light-gray: #f5f5f5;
+      --border-gray: #e9ecef;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --info: #17a2b8;
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.12);
+      --border-radius: 12px;
+      --border-radius-sm: 8px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, var(--light-gray) 0%, #f1f3f5 100%);
+      color: var(--gray);
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    /* Page Header */
+    .page-header {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 32px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+      border: 1px solid var(--border-gray);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink), var(--primary-pink));
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      color: var(--gray);
+      font-size: 1.1rem;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    /* Luxury Header Actions */
+    .header-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Premium Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--border-radius-sm);
+      padding: 14px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-pink) 0%, var(--accent-pink) 100%);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(225, 149, 183, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--gray);
+      border: 2px solid var(--border-gray);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-pink);
+      color: var(--primary-pink);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn i {
+      font-size: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Navigation */
+    .nav-tabs {
+      display: flex;
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border-gray);
+      padding: 6px;
+      position: relative;
+    }
+
+    .nav-tabs::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--border-radius);
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      opacity: 0.05;
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 16px 24px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray);
+      transition: var(--transition);
+      border-radius: var(--border-radius-sm);
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-tab::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-tab span,
+    .nav-tab i {
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-tab:hover {
+      color: var(--primary-pink);
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .nav-tab.active::before {
+      transform: translateY(0);
+    }
+
+    /* Content Container */
+    .content-container {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border-gray);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .content-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink));
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 24px;
+      animation: fadeInUp 0.3s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 24px;
+      border-radius: var(--border-radius-sm);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border-gray);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary-pink), transparent);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .stat-card.pending .stat-number { color: var(--warning); }
+    .stat-card.completed .stat-number { color: var(--success); }
+    .stat-card.cancelled .stat-number { color: var(--danger); }
+    .stat-card.total .stat-number { color: var(--primary-pink); }
+
+    /* Reservation List */
+    .reservation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .reservation-card {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border: 1px solid var(--border-gray);
+      border-radius: var(--border-radius-sm);
+      padding: 24px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reservation-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary-pink), transparent);
+    }
+
+    .reservation-card:hover {
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .reservation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .reservation-info {
+      flex: 1;
+    }
+
+    .reservation-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--primary-pink);
+      margin-bottom: 8px;
+    }
+
+    .reservation-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .meta-item i {
+      width: 16px;
+      text-align: center;
+      color: var(--primary-pink);
+    }
+
+    .reservation-status {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-pending {
+      background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+      color: #856404;
+      border: 1px solid #ffeaa7;
+      box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+    }
+
+    .status-completed {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .status-cancelled {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+
+    .status-failed {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+
+    .status-delivered {
+      background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
+    }
+
+    .status-reserved {
+      background: linear-gradient(135deg, #e2e3e5, #d6d8db);
+      color: #383d41;
+      border: 1px solid #d6d8db;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .reservation-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      font-size: 1rem;
+      color: var(--primary-pink);
+      font-weight: 500;
+    }
+
+    .reservation-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .action-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s, height 0.4s;
+    }
+
+    .action-btn:hover::before {
+      width: 100px;
+      height: 100px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-complete {
+      background: linear-gradient(135deg, var(--success), #20c997);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-complete:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-cancel {
+      background: linear-gradient(135deg, var(--danger), #e74c3c);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-cancel:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-deliver {
+      background: linear-gradient(135deg, var(--info), #138496);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+    }
+
+    .btn-deliver:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
+    }
+
+    .btn-restore {
+      background: linear-gradient(135deg, var(--warning), #e0a800);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .btn-restore:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+    }
+
+    /* Loading States */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 60px;
+      color: var(--gray);
+    }
+
+    .loading i {
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+      font-size: 20px;
+      color: var(--primary-pink);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      color: var(--primary-pink);
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 12px;
+      color: var(--primary-pink);
+      font-size: 1.5rem;
+    }
+
+    .empty-state p {
+      color: var(--gray);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    /* Calendar Styles */
+    .calendar {
+      display: none;
+      margin: 20px;
+      padding: 32px;
+      border: none;
+      border-radius: var(--border-radius);
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .calendar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink));
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+    }
+    
+    /* FullCalendar Luxury Styling */
+    .fc-daygrid-day,
+    .fc-col-header-cell {
+      border: none !important;
+    }
+    
+    .fc-daygrid-day-number {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 50% !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      transition: var(--transition) !important;
+      background: var(--light-gray) !important;
+      color: var(--gray) !important;
+      position: relative !important;
+      overflow: hidden !important;
+    }
+
+    .fc-daygrid-day-number::before {
+      content: '' !important;
+      position: absolute !important;
+      inset: 0 !important;
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink)) !important;
+      border-radius: 50% !important;
+      transform: scale(0) !important;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    
+    .fc-daygrid-day-number:hover {
+      color: white !important;
+      transform: scale(1.1) !important;
+    }
+
+    .fc-daygrid-day-number:hover::before {
+      transform: scale(1) !important;
+    }
+    
+    .fc-day-today .fc-daygrid-day-number {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink)) !important;
+      color: white !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.4) !important;
+    }
+    
+    .fc-day-selected .fc-daygrid-day-number {
+      background: linear-gradient(135deg, var(--accent-pink), var(--primary-pink)) !important;
+      color: var(--white) !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.4) !important;
+    }
+    
+    .fc-day-other .fc-daygrid-day-number {
+      color: #ccc !important;
+      background: #f8f8f8 !important;
+    }
+    
+    /* Calendar header styling */
+    .fc-header-toolbar {
+      margin-bottom: 20px !important;
+    }
+    
+    .fc-button {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink)) !important;
+      border: none !important;
+      color: var(--white) !important;
+      border-radius: var(--border-radius-sm) !important;
+      padding: 10px 16px !important;
+      font-weight: 600 !important;
+      transition: var(--transition) !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
+      position: relative !important;
+      overflow: hidden !important;
+    }
+
+    .fc-button::before {
+      content: '' !important;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: rgba(255, 255, 255, 0.2) !important;
+      border-radius: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      transition: width 0.6s, height 0.6s !important;
+    }
+
+    .fc-button:hover::before {
+      width: 300px !important;
+      height: 300px !important;
+    }
+    
+    .fc-button:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 25px rgba(225, 149, 183, 0.4) !important;
+    }
+    
+    .fc-button:active {
+      transform: translateY(0) !important;
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.3) !important;
+    }
+    
+    .fc-button-primary:not(:disabled):active,
+    .fc-button-primary:not(:disabled).fc-button-active {
+      background: linear-gradient(135deg, var(--accent-pink), var(--primary-pink)) !important;
+    }
+    
+    .fc-toolbar-title {
+      font-size: 1.8rem !important;
+      font-weight: 700 !important;
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink)) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      background-clip: text !important;
+      padding: 10px 0 !important;
+      letter-spacing: -0.02em !important;
+    }
+    
+    /* Modern calendar container */
+    #calendarApp {
+      border-radius: var(--border-radius-sm);
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .debug-console {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.9);
+      color: white;
+      padding: 15px;
+      border-radius: var(--border-radius-sm);
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 12px;
+      max-width: 350px;
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .debug-console.show {
+      display: block;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+
+      .page-header {
+        padding: 24px;
+      }
+
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .header-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+      }
+
+      .nav-tab {
+        border-right: none;
+        border-bottom: 1px solid var(--border-gray);
+      }
+
+      .nav-tab:last-child {
+        border-bottom: none;
+      }
+
+      .reservation-details {
+        grid-template-columns: 1fr;
+      }
+
+      .reservation-actions {
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      .action-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Date filter notification */
+    .date-filter-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      color: white;
+      padding: 16px 20px;
+      border-radius: var(--border-radius-sm);
+      box-shadow: 0 8px 25px rgba(225, 149, 183, 0.4);
+      z-index: 1001;
+      animation: slideInRight 0.3s ease-out;
+      max-width: 400px;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .notification-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notification-content i {
+      font-size: 16px;
+    }
+
+    .notification-content span {
+      flex: 1;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .clear-filter-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 6px 8px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-filter-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    /* Selected date styling */
+    .fc-day.selected-date {
+      background-color: rgba(225, 149, 183, 0.2) !important;
+      border: 2px solid var(--primary-pink) !important;
+    }
+
+    .fc-day.selected-date .fc-daygrid-day-number {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink)) !important;
+      color: white !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 15px rgba(225, 149, 183, 0.4) !important;
+    }
+
+    /* Empty state improvements */
+    .empty-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      color: var(--primary-pink);
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 12px;
+      color: var(--primary-pink);
+      font-size: 1.5rem;
+    }
+
+    .empty-state p {
+      color: var(--gray);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openAddReservationModal()">
+        <i class="fas fa-plus"></i>
+        <span>Add Reservation</span>
+      </button>
+      <button class="btn btn-primary" onclick="toggleCalendar()">
+        <i class="fas fa-calendar"></i>
+        <span>Calendar View</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Calendar Section -->
+  <div id="calendarWrap" class="calendar">
+    <div id="calendarApp"></div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="all">
+      <i class="fas fa-list"></i>
+      <span>All Reservations</span>
+    </button>
+    <button class="nav-tab" data-tab="pending">
+      <i class="fas fa-clock"></i>
+      <span>Pending</span>
+    </button>
+    <button class="nav-tab" data-tab="completed">
+      <i class="fas fa-check-circle"></i>
+      <span>Completed</span>
+    </button>
+    <button class="nav-tab" data-tab="cancelled">
+      <i class="fas fa-times-circle"></i>
+      <span>Cancelled</span>
+    </button>
+  </div>
+
+  <!-- Content Container -->
+  <div class="content-container">
+    <!-- Stats Section -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card total">
+        <div class="stat-number" id="totalReservations">0</div>
+        <div class="stat-label">Total Reservations</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-number" id="pendingReservations">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card completed">
+        <div class="stat-number" id="completedReservations">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card cancelled">
+        <div class="stat-number" id="cancelledReservations">0</div>
+        <div class="stat-label">Cancelled</div>
+      </div>
+    </div>
+
+    <!-- All Reservations Tab -->
+    <div class="tab-content active" id="all-tab">
+      <div class="reservation-list" id="allReservationsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading reservations...
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Reservations Tab -->
+    <div class="tab-content" id="pending-tab">
+      <div class="reservation-list" id="pendingReservationsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading pending reservations...
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Reservations Tab -->
+    <div class="tab-content" id="completed-tab">
+      <div class="reservation-list" id="completedReservationsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading completed reservations...
+        </div>
+      </div>
+    </div>
+
+    <!-- Cancelled Reservations Tab -->
+    <div class="tab-content" id="cancelled-tab">
+      <div class="reservation-list" id="cancelledReservationsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading cancelled reservations...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div class="debug-console" id="debugConsole">
+    <div>Debug Console</div>
+    <div id="debugMessages"></div>
+  </div>
+
+  <!-- Add global calendar toggle function BEFORE the module script -->
+  <script>
+    // Global variables for date filtering
+    let selectedDate = null;
+    let isCalendarFiltering = false;
+
+    // Global calendar toggle function - must be available before module loads
+    window.toggleCalendar = function() {
+      const calendarWrap = document.getElementById('calendarWrap');
+      const isVisible = calendarWrap.style.display !== 'none';
+      
+      console.log('Calendar toggle clicked, current visibility:', isVisible);
+      
+      if (isVisible) {
+        calendarWrap.style.display = 'none';
+        // Reset filtering when calendar is hidden
+        selectedDate = null;
+        isCalendarFiltering = false;
+        // Refresh the current tab to show all reservations
+        if (window.refreshCurrentTab) {
+          window.refreshCurrentTab();
+        }
+        console.log('Calendar hidden and filter reset');
+      } else {
+        calendarWrap.style.display = 'block';
+        console.log('Calendar shown');
+        
+        // Initialize calendar if not already done
+        if (!window.calendar) {
+          console.log('Initializing calendar...');
+          const calendarEl = document.getElementById('calendarApp');
+          
+          if (calendarEl) {
+            window.calendar = new FullCalendar.Calendar(calendarEl, {
+              initialView: 'dayGridMonth',
+              headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+              },
+              events: [],
+              dateClick: function(info) {
+                console.log('Date clicked:', info.dateStr);
+                
+                // Set the selected date for filtering
+                selectedDate = info.dateStr;
+                isCalendarFiltering = true;
+                
+                // Update visual indication of selected date
+                document.querySelectorAll('.fc-day').forEach(day => {
+                  day.classList.remove('selected-date');
+                });
+                info.dayEl.classList.add('selected-date');
+                
+                // Filter reservations by selected date
+                if (window.filterReservationsByDate) {
+                  window.filterReservationsByDate(info.dateStr);
+                }
+                
+                // Show notification
+                showDateFilterNotification(info.dateStr);
+              },
+              eventClick: function(info) {
+                console.log('Event clicked:', info.event.title);
+                // Optional: Show reservation details in a modal
+              }
+            });
+            
+            try {
+              window.calendar.render();
+              console.log('Calendar rendered successfully');
+            } catch (error) {
+              console.error('Error rendering calendar:', error);
+            }
+          } else {
+            console.error('Calendar element not found');
+          }
+        } else {
+          console.log('Calendar already initialized');
+          // Re-render in case of layout issues
+          try {
+            window.calendar.render();
+          } catch (error) {
+            console.error('Error re-rendering calendar:', error);
+          }
+        }
+      }
+    };
+
+    // Show date filter notification
+    function showDateFilterNotification(dateStr) {
+      // Remove existing notifications
+      const existingNotification = document.querySelector('.date-filter-notification');
+      if (existingNotification) {
+        existingNotification.remove();
+      }
+
+      // Create notification
+      const notification = document.createElement('div');
+      notification.className = 'date-filter-notification';
+      notification.innerHTML = `
+        <div class="notification-content">
+          <i class="fas fa-filter"></i>
+          <span>Showing reservations for ${formatDisplayDate(dateStr)}</span>
+          <button onclick="clearDateFilter()" class="clear-filter-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.remove();
+        }
+      }, 5000);
+    }
+
+    // Clear date filter
+    window.clearDateFilter = function() {
+      selectedDate = null;
+      isCalendarFiltering = false;
+      
+      // Remove visual selection
+      document.querySelectorAll('.fc-day').forEach(day => {
+        day.classList.remove('selected-date');
+      });
+      
+      // Remove notification
+      const notification = document.querySelector('.date-filter-notification');
+      if (notification) {
+        notification.remove();
+      }
+      
+      // Refresh current tab
+      if (window.refreshCurrentTab) {
+        window.refreshCurrentTab();
+      }
+      
+      console.log('Date filter cleared');
+    };
+
+    // Format date for display
+    function formatDisplayDate(dateStr) {
+      try {
+        const date = new Date(dateStr + 'T00:00:00');
+        return date.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+
+    // Test function to verify calendar toggle is working
+    console.log('Calendar toggle function loaded:', typeof window.toggleCalendar);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getDatabase, ref, onValue, update, get, set } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    // Global variables
+    let allReservations = [];
+    let currentUser = null;
+    let currentActiveTab = 'all'; // Track current active tab
+
+    // Debug logging
+    function debugLog(message) {
+      const debugConsole = document.getElementById('debugConsole');
+      const debugMessages = document.getElementById('debugMessages');
+      const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      debugMessages.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+      debugConsole.scrollTop = debugConsole.scrollHeight;
+      console.log(`[${timestamp}] ${message}`);
+    }
+
+    // Show debug console (Ctrl+D)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'd') {
+        const debugConsole = document.getElementById('debugConsole');
+        debugConsole.classList.toggle('show');
+      }
+    });
+
+    // Authentication check
+    onAuthStateChanged(auth, (user) => {
+      debugLog(`🔐 Auth state changed: ${user ? `User: ${user.email} (${user.uid})` : 'No user'}`);
+      
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        debugLog('❌ User not authorized, redirecting to login...');
+        window.location.href = 'log in.html';
+        return;
+      }
+      
+      currentUser = user;
+      debugLog('✅ User authorized, loading reservations...');
+      loadUserReservations();
+    });
+
+    // Tab switching (updated)
+    function showTab(tabName) {
+      debugLog(`🔄 Switching to tab: ${tabName}`);
+      
+      currentActiveTab = tabName; // Track current tab
+      
+      // Update tab buttons
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+      
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+      
+      // Render appropriate reservations (with date filter if active)
+      renderReservationsByStatus(tabName);
+    }
+
+    // Refresh current tab
+    function refreshCurrentTab() {
+      renderReservationsByStatus(currentActiveTab);
+    }
+
+    // Filter reservations by date
+    function filterReservationsByDate(dateStr) {
+      debugLog(`🗓️ Filtering reservations by date: ${dateStr}`);
+      
+      // Re-render current tab with date filter
+      renderReservationsByStatus(currentActiveTab);
+    }
+
+    // Load all user reservations
+    function loadUserReservations() {
+      debugLog('🔄 Loading reservations from user_reservations...');
+      
+      const userReservationsRef = ref(database, 'user_reservations');
+      onValue(userReservationsRef, (snapshot) => {
+        debugLog(`📊 Firebase snapshot received: ${snapshot.exists()}`);
+        const data = snapshot.val();
+        
+        if (data) {
+          allReservations = [];
+          Object.keys(data).forEach(userId => {
+            debugLog(`👤 Processing user ${userId} reservations`);
+            const userReservations = data[userId];
+            if (userReservations) {
+              Object.keys(userReservations).forEach(reservationId => {
+                const reservation = userReservations[reservationId];
+                debugLog(`📦 Loading reservation: ${reservation.productName} (${reservation.status})`);
+                allReservations.push({
+                  id: `${userId}_${reservationId}`,
+                  ...reservation,
+                  source: 'user_reservations',
+                  userId: userId,
+                  userReservationId: reservationId
+                });
+              });
+            }
+          });
+          debugLog(`✅ Loaded ${allReservations.length} reservations`);
+          updateStats();
+          renderAllReservations();
+          updateCalendarEvents(); // Add calendar events when data loads
+        } else {
+          debugLog('❌ No user reservations found');
+          allReservations = [];
+          updateStats();
+          renderAllReservations();
+        }
+      }, (error) => {
+        debugLog(`❌ Error loading reservations: ${error.message}`);
+      });
+    }
+
+    // Update calendar events
+    function updateCalendarEvents() {
+      if (window.calendar && allReservations.length > 0) {
+        debugLog('🗓️ Updating calendar events...');
+        
+        const events = allReservations.map(reservation => ({
+          id: reservation.id,
+          title: `${reservation.productName} - ${reservation.customerName}`,
+          start: reservation.reservationDate,
+          backgroundColor: getStatusColor(reservation.status),
+          borderColor: getStatusColor(reservation.status),
+          extendedProps: {
+            reservation: reservation
+          }
+        }));
+        
+        window.calendar.removeAllEvents();
+        window.calendar.addEventSource(events);
+        debugLog(`✅ Added ${events.length} events to calendar`);
+      }
+    }
+
+    // Get status color for calendar events
+    function getStatusColor(status) {
+      switch (status) {
+        case 'pending':
+        case 'reserved':
+        case 'waiting_for_approval':
+          return '#ffc107'; // warning yellow
+        case 'completed':
+          return '#28a745'; // success green
+        case 'cancelled':
+        case 'failed':
+          return '#dc3545'; // danger red
+        default:
+          return '#6c757d'; // gray
+      }
+    }
+
+    // Update statistics
+    function updateStats() {
+      const total = allReservations.length;
+      const pending = allReservations.filter(r => ['pending', 'reserved', 'waiting_for_approval'].includes(r.status)).length;
+      const completed = allReservations.filter(r => r.status === 'completed').length;
+      const cancelled = allReservations.filter(r => ['cancelled', 'failed'].includes(r.status)).length;
+      
+      document.getElementById('totalReservations').textContent = total;
+      document.getElementById('pendingReservations').textContent = pending;
+      document.getElementById('completedReservations').textContent = completed;
+      document.getElementById('cancelledReservations').textContent = cancelled;
+      
+      debugLog(`📊 Stats updated: Total=${total}, Pending=${pending}, Completed=${completed}, Cancelled=${cancelled}`);
+    }
+
+    // Render all reservations
+    function renderAllReservations() {
+      debugLog('🔄 Rendering all reservations...');
+      renderReservationsByStatus('all');
+    }
+
+    // Render reservations by status (updated with date filtering)
+    function renderReservationsByStatus(status) {
+      debugLog(`🔄 Rendering reservations with status: ${status}${selectedDate ? ` for date: ${selectedDate}` : ''}`);
+      
+      let filteredReservations = [];
+      
+      // First filter by status
+      switch (status) {
+        case 'all':
+          filteredReservations = allReservations;
+          break;
+        case 'pending':
+          filteredReservations = allReservations.filter(r => ['pending', 'reserved', 'waiting_for_approval'].includes(r.status));
+          break;
+        case 'completed':
+          filteredReservations = allReservations.filter(r => r.status === 'completed');
+          break;
+        case 'cancelled':
+          filteredReservations = allReservations.filter(r => ['cancelled', 'failed'].includes(r.status));
+          break;
+        default:
+          filteredReservations = allReservations;
+      }
+      
+      // Then filter by selected date if calendar filtering is active
+      if (isCalendarFiltering && selectedDate) {
+        filteredReservations = filteredReservations.filter(reservation => {
+          const reservationDate = reservation.reservationDate || reservation.reservedAt;
+          if (!reservationDate) return false;
+          
+          try {
+            // Extract date part only (YYYY-MM-DD format)
+            const reservationDateOnly = reservationDate.split('T')[0];
+            return reservationDateOnly === selectedDate;
+          } catch (error) {
+            debugLog(`❌ Error comparing dates: ${error.message}`);
+            return false;
+          }
+        });
+        
+        debugLog(`📅 Date filter applied: ${filteredReservations.length} reservations found for ${selectedDate}`);
+      }
+      
+      const containerId = `${status}ReservationsList`;
+      const container = document.getElementById(containerId);
+      
+      if (filteredReservations.length === 0) {
+        const emptyMessage = isCalendarFiltering && selectedDate 
+          ? `No ${status === 'all' ? '' : status} reservations found for ${formatDisplayDate(selectedDate)}`
+          : `No ${status === 'all' ? '' : status} reservations`;
+          
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>${emptyMessage}</h3>
+            <p>${isCalendarFiltering && selectedDate 
+              ? `Try selecting a different date or <button onclick="clearDateFilter()" class="link-btn">clear the date filter</button>`
+              : `There are no ${status} reservations at the moment.`
+            }</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = filteredReservations.map(reservation => createReservationCard(reservation)).join('');
+      debugLog(`✅ Rendered ${filteredReservations.length} ${status} reservations${selectedDate ? ` for ${selectedDate}` : ''}`);
+    }
+
+    // Create reservation card HTML
+    function createReservationCard(reservation) {
+      const statusClass = getStatusClass(reservation.status);
+      const statusText = getStatusText(reservation.status);
+      const actionButtons = getActionButtons(reservation);
+      
+      return `
+        <div class="reservation-card">
+          <div class="reservation-header">
+            <div class="reservation-info">
+              <div class="reservation-title">${reservation.productName || 'Unknown Product'}</div>
+              <div class="reservation-meta">
+                <div class="meta-item">
+                  <i class="fas fa-user"></i>
+                  ${reservation.customerName || reservation.customer || 'Unknown Customer'}
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-calendar"></i>
+                  ${formatDate(reservation.reservationDate || reservation.reservedAt)}
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-box"></i>
+                  Qty: ${reservation.quantity || 0}
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-dollar-sign"></i>
+                  ₱${formatPrice(reservation.totalPrice || 0)}
+                </div>
+              </div>
+            </div>
+            <div class="reservation-status ${statusClass}">${statusText}</div>
+          </div>
+          
+          <div class="reservation-details">
+            <div class="detail-group">
+              <div class="detail-label">Customer</div>
+              <div class="detail-value">${reservation.customerName || reservation.customer || 'Unknown'}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Product</div>
+              <div class="detail-value">${reservation.productName || 'Unknown'}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Quantity</div>
+              <div class="detail-value">${reservation.quantity || 0}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Total Price</div>
+              <div class="detail-value">₱${formatPrice(reservation.totalPrice || 0)}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Reservation Date</div>
+              <div class="detail-value">${formatDate(reservation.reservationDate || reservation.reservedAt)}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Status</div>
+              <div class="detail-value">${statusText}</div>
+            </div>
+          </div>
+          
+          <div class="reservation-actions">
+            ${actionButtons}
+          </div>
+        </div>
+      `;
+    }
+
+    // Get status CSS class
+    function getStatusClass(status) {
+      switch (status) {
+        case 'pending':
+        case 'reserved':
+        case 'waiting_for_approval':
+          return 'status-pending';
+        case 'completed':
+          return 'status-completed';
+        case 'cancelled':
+        case 'failed':
+          return 'status-cancelled';
+        default:
+          return 'status-reserved';
+      }
+    }
+
+    // Get status display text
+    function getStatusText(status) {
+      switch (status) {
+        case 'pending':
+        case 'reserved':
+        case 'waiting_for_approval':
+          return 'Pending';
+        case 'completed':
+          return 'Completed';
+        case 'cancelled':
+          return 'Cancelled';
+        case 'failed':
+          return 'Failed';
+        default:
+          return 'Unknown';
+      }
+    }
+
+    // Get action buttons for reservation
+    function getActionButtons(reservation) {
+      const buttons = [];
+      
+      switch (reservation.status) {
+        case 'pending':
+        case 'reserved':
+        case 'waiting_for_approval':
+          buttons.push(`
+            <button class="action-btn btn-complete" onclick="updateReservationStatus('${reservation.userId}', '${reservation.userReservationId}', 'completed')">
+              <i class="fas fa-check"></i>
+              Complete
+            </button>
+          `);
+          buttons.push(`
+            <button class="action-btn btn-cancel" onclick="updateReservationStatus('${reservation.userId}', '${reservation.userReservationId}', 'cancelled')">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+          `);
+          break;
+        case 'completed':
+          // No additional actions for completed reservations
+          break;
+        case 'cancelled':
+        case 'failed':
+          buttons.push(`
+            <button class="action-btn btn-restore" onclick="restoreReservation('${reservation.userId}', '${reservation.userReservationId}')">
+              <i class="fas fa-undo"></i>
+              Restore
+            </button>
+          `);
+          break;
+      }
+      
+      return buttons.join('');
+    }
+
+    // Update reservation status
+    async function updateReservationStatus(userId, reservationId, newStatus) {
+      debugLog(`🔄 Updating reservation ${reservationId} to ${newStatus}`);
+      
+      try {
+        const reservationRef = ref(database, `user_reservations/${userId}/${reservationId}`);
+        
+        // Get current reservation data
+        const snapshot = await get(reservationRef);
+        if (!snapshot.exists()) {
+          debugLog(`❌ Reservation ${reservationId} not found`);
+          alert('Reservation not found!');
+          return;
+        }
+
+        const reservation = snapshot.val();
+        debugLog(`📦 Found reservation: ${reservation.productName} (${reservation.quantity} units)`);
+        
+        // Update reservation status
+        await update(reservationRef, {
+          status: newStatus,
+          lastModifiedAt: new Date().toISOString(),
+          lastModifiedBy: 'Admin'
+        });
+        
+        // Handle stock management based on status
+        const currentStatus = reservation.status;
+        
+        if (newStatus === 'cancelled' || newStatus === 'failed') {
+          // Always restore stock when cancelled/failed (regardless of previous status)
+          debugLog(`🔄 Restoring stock for product ${reservation.productId}: +${reservation.quantity} (cancelled reservation)`);
+          try {
+            await restoreProductStock(reservation.productId, reservation.quantity);
+            debugLog(`✅ Stock restored successfully for product ${reservation.productId}`);
+          } catch (stockError) {
+            debugLog(`❌ Failed to restore stock: ${stockError.message}`);
+            // Continue with status update even if stock restoration fails
+          }
+        } else if (newStatus === 'completed') {
+          // Reduce stock when completed (product sold)
+          debugLog(`🔄 Reducing stock for product ${reservation.productId}: -${reservation.quantity}`);
+          try {
+            await reduceProductStock(reservation.productId, reservation.quantity);
+            debugLog(`✅ Stock reduced successfully for product ${reservation.productId}`);
+          } catch (stockError) {
+            debugLog(`❌ Failed to reduce stock: ${stockError.message}`);
+            // Continue with status update even if stock reduction fails
+          }
+        } else {
+          // For other status changes (pending, reserved, etc.), no stock changes needed
+          debugLog(`📦 Status changed to ${newStatus}, no stock changes needed`);
+        }
+        
+        debugLog(`✅ Reservation ${reservationId} updated to ${newStatus}`);
+        
+        // Show appropriate success message based on status
+        if (newStatus === 'completed') {
+          alert(`Reservation completed successfully!\n\n📦 Product stock has been reduced by ${reservation.quantity} units.`);
+        } else if (newStatus === 'cancelled' || newStatus === 'failed') {
+          alert(`Reservation ${newStatus} successfully!\n\n📦 Product stock has been restored by ${reservation.quantity} units.`);
+        } else {
+          alert(`Reservation ${newStatus} successfully!`);
+        }
+        
+        // Refresh the reservations list to show updated data
+        loadUserReservations();
+        
+        // Trigger stock synchronization across all pages
+        if (typeof window.forceStockSync === 'function') {
+          window.forceStockSync();
+        }
+        
+      } catch (error) {
+        debugLog(`❌ Error updating reservation: ${error.message}`);
+        alert(`Error updating reservation: ${error.message}`);
+      }
+    }
+
+    // Restore reservation
+    async function restoreReservation(userId, reservationId) {
+      debugLog(`🔄 Restoring reservation ${reservationId}`);
+      
+      try {
+        const reservationRef = ref(database, `user_reservations/${userId}/${reservationId}`);
+        
+        // Get current reservation data
+        const snapshot = await get(reservationRef);
+        if (!snapshot.exists()) {
+          debugLog(`❌ Reservation ${reservationId} not found`);
+          alert('Reservation not found!');
+        return;
+      }
+
+        const reservation = snapshot.val();
+        
+        // Update reservation status to pending
+        await update(reservationRef, {
+          status: 'pending',
+          lastModifiedAt: new Date().toISOString(),
+          lastModifiedBy: 'Admin'
+        });
+        
+        // Reduce stock again since reservation is restored
+        debugLog(`🔄 Reducing stock for product ${reservation.productId}: -${reservation.quantity}`);
+        try {
+          await reduceProductStock(reservation.productId, reservation.quantity);
+          debugLog(`✅ Stock reduced successfully for product ${reservation.productId}`);
+        } catch (stockError) {
+          debugLog(`❌ Failed to reduce stock: ${stockError.message}`);
+          // Continue with status update even if stock reduction fails
+        }
+        
+        debugLog(`✅ Reservation ${reservationId} restored to pending`);
+        alert('Reservation restored successfully!');
+        
+      } catch (error) {
+        debugLog(`❌ Error restoring reservation: ${error.message}`);
+        alert(`Error restoring reservation: ${error.message}`);
+      }
+    }
+
+    // Reduce product stock
+    async function reduceProductStock(productId, quantity) {
+      try {
+        debugLog(`🔄 Reducing stock for product ${productId} by ${quantity}`);
+        
+        if (!productId) {
+          throw new Error('Product ID is required');
+        }
+        if (!quantity || quantity <= 0) {
+          throw new Error('Valid quantity is required');
+        }
+        
+        const productRef = ref(database, `products/${productId}`);
+        const productSnapshot = await get(productRef);
+        
+        if (productSnapshot.exists()) {
+          const product = productSnapshot.val();
+          const currentStock = product.stock || 0;
+          const originalStock = product.originalStock || currentStock;
+          const newStock = Math.max(0, currentStock - quantity);
+          
+          debugLog(`Product found: ${product.name}, current stock: ${currentStock}, new stock: ${newStock}`);
+          
+          // Update product with comprehensive stock information
+          await update(productRef, {
+            stock: newStock,
+            originalStock: originalStock, // Preserve original stock
+            lastUpdated: new Date().toISOString(),
+            stockStatus: newStock > 0 ? 'in_stock' : 'out_of_stock'
+          });
+          
+          await addToStockHistory(productId, 'reservation', -quantity, 'Reservation completed - stock reduced');
+          
+          debugLog(`✅ Stock reduced: ${currentStock} -> ${newStock} (original: ${originalStock})`);
+        } else {
+          debugLog(`❌ Product ${productId} not found`);
+          throw new Error(`Product ${productId} not found`);
+        }
+      } catch (error) {
+        debugLog(`❌ Error reducing stock: ${error.message}`);
+        throw error;
+      }
+    }
+
+    // Restore product stock
+    async function restoreProductStock(productId, quantity) {
+      try {
+        debugLog(`🔄 Restoring stock for product ${productId} by ${quantity}`);
+        
+        const productRef = ref(database, `products/${productId}`);
+        const productSnapshot = await get(productRef);
+        
+        if (productSnapshot.exists()) {
+          const product = productSnapshot.val();
+          const currentStock = product.stock || 0;
+          const originalStock = product.originalStock || currentStock;
+          const newStock = Math.min(originalStock, currentStock + quantity); // Don't exceed original stock
+          
+          // Update product with comprehensive stock information
+          await update(productRef, {
+            stock: newStock,
+            originalStock: originalStock, // Preserve original stock
+            lastUpdated: new Date().toISOString(),
+            stockStatus: newStock > 0 ? 'in_stock' : 'out_of_stock'
+          });
+          
+          await addToStockHistory(productId, 'restoration', quantity, 'Reservation cancelled - stock restored to products');
+          
+          debugLog(`✅ Stock restored: ${currentStock} -> ${newStock} (original: ${originalStock})`);
+        } else {
+          debugLog(`❌ Product ${productId} not found`);
+          throw new Error(`Product ${productId} not found`);
+        }
+      } catch (error) {
+        debugLog(`❌ Error restoring stock: ${error.message}`);
+        throw error;
+      }
+    }
+
+    // Add to stock history
+    async function addToStockHistory(productId, action, change, reason) {
+      try {
+        debugLog(`Recording stock history: ${action} ${change} for product ${productId}`);
+        
+        if (!productId || !action || change === undefined || !reason) {
+          debugLog(`❌ Invalid stock history data: productId=${productId}, action=${action}, change=${change}, reason=${reason}`);
+          return;
+        }
+        
+        const historyRef = ref(database, 'stockHistory');
+        const historyEntry = {
+          productId: productId,
+          action: action,
+          change: change,
+          reason: reason,
+          timestamp: new Date().toISOString(),
+          adminId: currentUser?.uid || 'unknown'
+        };
+        
+        await update(historyRef, historyEntry);
+        debugLog(`✅ Stock history recorded: ${action} ${change} for product ${productId}`);
+      } catch (error) {
+        debugLog(`❌ Error recording stock history: ${error.message}`);
+        // Don't throw error here as it's not critical for the main operation
+      }
+    }
+
+    // Format date
+    function formatDate(dateString) {
+      if (!dateString) return 'Unknown';
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+      } catch (error) {
+        return 'Invalid Date';
+      }
+    }
+
+    // Format price
+    function formatPrice(price) {
+      return parseFloat(price || 0).toFixed(2);
+    }
+
+    // Modal functions
+    function openAddReservationModal() {
+      debugLog('Opening add reservation modal');
+      const modal = document.getElementById('addReservationModal');
+      modal.style.display = 'flex';
+      loadProductsForModal();
+      setDefaultDate();
+    }
+
+    function closeAddReservationModal() {
+      debugLog('Closing add reservation modal');
+      const modal = document.getElementById('addReservationModal');
+      modal.style.display = 'none';
+      document.getElementById('addReservationForm').reset();
+    }
+
+    function setDefaultDate() {
+      const now = new Date();
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      
+      const dateInput = document.getElementById('reservationDate');
+      
+      dateInput.value = tomorrow.toISOString().split('T')[0];
+    }
+
+    async function loadProductsForModal() {
+      try {
+        debugLog('Loading products for modal');
+        const productsRef = ref(database, 'products');
+        const snapshot = await get(productsRef);
+        
+        if (snapshot.exists()) {
+          const products = snapshot.val();
+          const productSelect = document.getElementById('productSelect');
+          
+          // Clear existing options except the first one
+          productSelect.innerHTML = '<option value="">Select a product</option>';
+          
+          Object.keys(products).forEach(productId => {
+            const product = products[productId];
+            if (product.stock > 0) {
+              const option = document.createElement('option');
+              option.value = productId;
+              option.textContent = `${product.name} - ₱${parseFloat(product.price || 0).toFixed(2)} (Stock: ${product.stock})`;
+              productSelect.appendChild(option);
+            }
+          });
+          
+          debugLog(`Loaded ${productSelect.options.length - 1} products for modal`);
+        } else {
+          debugLog('No products found');
+        }
+      } catch (error) {
+        debugLog(`Error loading products: ${error.message}`);
+        alert('Error loading products: ' + error.message);
+      }
+    }
+
+    async function submitReservation() {
+      try {
+        debugLog('Submitting new reservation');
+        
+        const form = document.getElementById('addReservationForm');
+        if (!form) {
+          throw new Error('Reservation form not found');
+        }
+        
+        const formData = new FormData(form);
+        
+        const customerName = formData.get('customerName');
+        const customerPhone = formData.get('customerPhone');
+        const productId = formData.get('productSelect');
+        const quantity = parseInt(formData.get('quantity'));
+        const reservationDate = formData.get('reservationDate');
+        const notes = formData.get('notes');
+        
+        debugLog(`Form data collected: customerName=${customerName}, productId=${productId}, quantity=${quantity}`);
+        
+        if (!customerName || !customerPhone || !productId || !quantity || !reservationDate) {
+          alert('Please fill in all required fields');
+          return;
+        }
+
+        // Validate contact number
+        if (!customerPhone.startsWith('09')) {
+          alert('Contact number must start with 09!');
+          return;
+        }
+        
+        if (customerPhone.length !== 11) {
+          alert('Contact number must be exactly 11 digits!');
+          return;
+        }
+        
+        if (!/^[0-9]+$/.test(customerPhone)) {
+          alert('Contact number must contain only numbers!');
+          return;
+        }
+        
+        // Get product details
+        const productRef = ref(database, `products/${productId}`);
+        const productSnapshot = await get(productRef);
+        
+        if (!productSnapshot.exists()) {
+          alert('Selected product not found');
+          return;
+        }
+        
+        const product = productSnapshot.val();
+        
+        if (quantity > product.stock) {
+          alert(`Insufficient stock. Available: ${product.stock}`);
+          return;
+        }
+        
+        // Create reservation data
+        const reservationData = {
+          customerName: customerName,
+          customerPhone: customerPhone,
+          productId: productId,
+          productName: product.name,
+          productPrice: parseFloat(product.price || 0),
+          quantity: quantity,
+          totalPrice: parseFloat(product.price || 0) * quantity,
+          reservationDate: reservationDate,
+          status: 'pending',
+          notes: notes || '',
+          createdAt: new Date().toISOString(),
+          createdBy: 'admin'
+        };
+        
+        // Save to user_reservations (for admin-created reservations, use a special admin user ID)
+        const adminUserId = 'admin_' + Date.now();
+        const reservationRef = ref(database, `user_reservations/${adminUserId}/${Date.now()}`);
+        
+        debugLog(`Saving reservation to database: ${adminUserId}`);
+        
+        // Verify set function is available
+        if (typeof set === 'undefined') {
+          throw new Error('Firebase set function is not available. Please refresh the page.');
+        }
+        
+        await set(reservationRef, reservationData);
+        debugLog('Reservation saved successfully');
+        
+        // Reduce product stock
+        debugLog(`Reducing stock for product ${productId} by ${quantity}`);
+        await reduceProductStock(productId, quantity);
+        debugLog('Stock reduced successfully');
+        
+        debugLog('Reservation created successfully');
+        alert('Reservation added successfully!');
+        
+        // Close modal and refresh data
+        closeAddReservationModal();
+        loadUserReservations();
+        
+      } catch (error) {
+        debugLog(`Error creating reservation: ${error.message}`);
+        alert('Error creating reservation: ' + error.message);
+      }
+    }
+
+    // Make functions globally accessible (updated)
+    window.showTab = showTab;
+    window.refreshCurrentTab = refreshCurrentTab;
+    window.filterReservationsByDate = filterReservationsByDate;
+    window.updateReservationStatus = updateReservationStatus;
+    window.restoreReservation = restoreReservation;
+    window.loadUserReservations = loadUserReservations;
+    window.renderAllReservations = renderAllReservations;
+    window.renderReservationsByStatus = renderReservationsByStatus;
+    window.getActionButtons = getActionButtons;
+    window.reduceProductStock = reduceProductStock;
+    window.restoreProductStock = restoreProductStock;
+    window.addToStockHistory = addToStockHistory;
+    window.submitReservation = submitReservation;
+    window.formatDate = formatDate;
+    window.openAddReservationModal = openAddReservationModal;
+    window.closeAddReservationModal = closeAddReservationModal;
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      debugLog('🚀 Reservation management page loaded');
+      
+      // Add tab click listeners
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.getAttribute('data-tab');
+          showTab(tabName);
+        });
+      });
+      
+      debugLog('✅ Event listeners attached');
+    });
+
+    // Test database connection
+    const testRef = ref(database, 'test');
+    update(testRef, { test: 'connection' }).then(() => {
+      debugLog('✅ Database connection test successful');
+      update(testRef, null); // Clean up test data
+    }).catch((error) => {
+      debugLog(`❌ Database connection test failed: ${error.message}`);
+    });
+  </script>
+
+  <!-- Add Reservation Modal -->
+  <div id="addReservationModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add New Reservation</h2>
+        <span class="close" onclick="closeAddReservationModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="addReservationForm">
+          <div class="form-group">
+            <label for="customerName">Customer Name:</label>
+            <input type="text" id="customerName" name="customerName" required>
+          </div>
+          <div class="form-group">
+            <label for="customerPhone">Customer Phone:</label>
+            <input type="tel" id="customerPhone" name="customerPhone" placeholder="09XXXXXXXXX" maxlength="11" pattern="^09[0-9]{9}$" required>
+          </div>
+          <div class="form-group">
+            <label for="productSelect">Product:</label>
+            <select id="productSelect" name="productSelect" required>
+              <option value="">Select a product</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="reservationDate">Reservation Date:</label>
+            <input type="date" id="reservationDate" name="reservationDate" required>
+          </div>
+          <div class="form-group">
+            <label for="notes">Notes (Optional):</label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeAddReservationModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitReservation()">Add Reservation</button      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      border: 1px solid var(--border-gray);
+    }
+
+    .modal-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-pink), var(--accent-pink));
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+    }
+
+    .modal[style*="flex"] .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border-gray);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: var(--primary-pink);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .close {
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--gray);
+      transition: var(--transition);
+      padding: 5px;
+      border-radius: 50%;
+    }
+
+    .close:hover {
+      color: var(--primary-pink);
+      background: var(--light-gray);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-footer {
+      padding: 24px;
+      border-top: 1px solid var(--border-gray);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--gray);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border-gray);
+      border-radius: var(--border-radius-sm);
+      font-size: 14px;
+      transition: var(--transition);
+      font-family: inherit;
+      background: var(--white);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-pink);
+      box-shadow: 0 0 0 3px rgba(225, 149, 183, 0.2);
+      transform: translateY(-1px);
+    }
+  </style>
+</body>
+</html>

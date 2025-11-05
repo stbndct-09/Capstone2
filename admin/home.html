@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    :root {
+      --accent-pink: #e295b7;   /* Accent color */
+      --soft-bg: #f5f5f5;       /* Background behind cards */
+      --white: #ffffff;
+      --gray: #5f6368;
+      --light-gray: #eaeaea;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --shadow-hover: rgba(0, 0, 0, 0.15);
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background: var(--soft-bg);
+      color: var(--gray);
+    }
+
+    /* Header section for title and clock */
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--accent-pink);
+    }
+
+    /* Page title */
+    h1 {
+      color: var(--accent-pink);
+      font-size: 26px;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    /* Compact Clock - positioned top right */
+    .clock-container {
+      background: linear-gradient(135deg, var(--accent-pink), #d18599);
+      backdrop-filter: blur(20px);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(226, 149, 183, 0.3);
+      padding: 15px 20px;
+      position: relative;
+      overflow: hidden;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .clock-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      border-radius: 12px;
+    }
+
+    .clock-time {
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      margin: 0;
+      position: relative;
+      z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .clock-date {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 2px 0 0 0;
+      position: relative;
+      z-index: 2;
+      font-weight: 500;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .clock-day {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.8);
+      margin: 2px 0 0 0;
+      position: relative;
+      z-index: 2;
+      font-weight: 400;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Dashboard grid container with 3 columns layout */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      padding: 30px;
+      margin-top: 20px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Card styles - Modern button-inspired design */
+    .card {
+      display: inline-block;
+      background: #f0f0f0;
+      border: 1px solid #f0f0f0;
+      border-radius: 12px;
+      padding: 25px 20px;
+      box-shadow: 6px 6px 12px #d1d1d1, -6px -6px 12px #ffffff;
+      text-align: center;
+      transition: all 0.3s ease-in;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      color: #333;
+      cursor: pointer;
+      text-decoration: none;
+      width: 100%;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card:active {
+      color: #666;
+      box-shadow: inset 4px 4px 12px #d1d1d1, inset -4px -4px 12px #ffffff;
+    }
+
+    .card:before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) scaleY(1) scaleX(1.25);
+      top: 100%;
+      width: 140%;
+      height: 180%;
+      background-color: rgba(226, 149, 183, 0.1);
+      border-radius: 50%;
+      display: block;
+      transition: all 0.5s 0.1s cubic-bezier(0.55, 0, 0.1, 1);
+      z-index: -1;
+    }
+
+    .card:after {
+      content: "";
+      position: absolute;
+      left: 55%;
+      transform: translateX(-50%) scaleY(1) scaleX(1.45);
+      top: 180%;
+      width: 160%;
+      height: 190%;
+      background-color: var(--accent-pink);
+      border-radius: 50%;
+      display: block;
+      transition: all 0.5s 0.1s cubic-bezier(0.55, 0, 0.1, 1);
+      z-index: -1;
+    }
+
+    .card:hover {
+      color: #ffffff;
+      border: 1px solid var(--accent-pink);
+      transform: translateY(-2px);
+    }
+
+    .card:hover:before {
+      top: -35%;
+      background-color: var(--accent-pink);
+      transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
+    }
+
+    .card:hover:after {
+      top: -45%;
+      background-color: var(--accent-pink);
+      transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
+    }
+
+    .card:hover h2,
+    .card:hover p {
+      color: white;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card h2 {
+      font-size: 28px;
+      margin: 0;
+      color: var(--accent-pink);
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+      transition: color 0.3s ease;
+    }
+
+    .card p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--gray);
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+      transition: color 0.3s ease;
+    }
+
+    /* Notifications */
+    .notification-card {
+      background: var(--white);
+      border: 1px solid var(--light-gray);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px var(--shadow);
+      position: relative;
+    }
+
+    .notification-card.pending {
+      border-left: 4px solid #ff9800;
+    }
+
+    .notification-card.approved {
+      border-left: 4px solid #4caf50;
+    }
+
+    .notification-card.rejected {
+      border-left: 4px solid #f44336;
+    }
+
+    .notification-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .notification-type {
+      font-weight: bold;
+      color: var(--accent-pink);
+      text-transform: capitalize;
+    }
+
+    .notification-time {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .notification-message {
+      margin-bottom: 10px;
+      color: var(--gray);
+    }
+
+    .notification-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-approve, .btn-reject {
+      padding: 5px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .btn-approve {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn-reject {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-approve:hover {
+      background: #45a049;
+    }
+
+    .btn-reject:hover {
+      background: #da190b;
+    }
+
+    .btn-approve:disabled,
+    .btn-reject:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Container Wrapper for Side-by-Side Layout */
+    .containers-wrapper {
+      display: flex;
+      gap: 20px;
+      margin: 20px 30px;
+      align-items: flex-start;
+    }
+
+    /* Data Updates Container */
+    .data-updates-container {
+      flex: 1;
+      max-width: 600px;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px var(--shadow);
+      border: 1px solid var(--light-gray);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Consultation Pending Container */
+    .consultation-pending-container {
+      flex: 1;
+      max-width: 600px;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px var(--shadow);
+      border: 1px solid var(--light-gray);
+      position: relative;
+      z-index: 1;
+    }
+
+    .consultation-pending-container h3 {
+      color: var(--accent-pink);
+      font-size: 18px;
+      margin: 0 0 15px 0;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .consultation-pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .consultation-pending-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .consultation-pending-list::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 3px;
+    }
+
+    .consultation-pending-list::-webkit-scrollbar-thumb {
+      background: var(--accent-pink);
+      border-radius: 3px;
+    }
+
+    .consultation-pending-list::-webkit-scrollbar-thumb:hover {
+      background: #d63384;
+    }
+
+    .consultation-item {
+      background: #f8f9fa;
+      border: 1px solid var(--light-gray);
+      border-radius: 8px;
+      padding: 12px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .consultation-item:hover {
+      background: #e9ecef;
+      border-color: var(--accent-pink);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(214, 51, 132, 0.1);
+    }
+
+    .consultation-item.pending {
+      background: #fff3cd;
+      border-color: var(--accent-pink);
+      border-width: 2px;
+      box-shadow: 0 2px 8px rgba(214, 51, 132, 0.2);
+    }
+
+    .consultation-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .consultation-customer {
+      font-weight: 600;
+      color: var(--dark-gray);
+      font-size: 14px;
+    }
+
+    .consultation-time {
+      font-size: 12px;
+      color: var(--accent-pink);
+      font-weight: 500;
+    }
+
+    .consultation-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .consultation-type {
+      font-size: 12px;
+      color: var(--gray);
+      text-transform: capitalize;
+    }
+
+    .consultation-status {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .consultation-status.pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .consultation-status.scheduled {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .loading-consultations {
+      text-align: center;
+      color: var(--gray);
+      font-style: italic;
+      padding: 20px;
+    }
+
+    .therapist-name {
+      font-weight: 600;
+      color: var(--dark-gray);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .therapist-email {
+      color: var(--gray);
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .therapist-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .therapist-status.active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .therapist-status.inactive {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .loading-therapists {
+      text-align: center;
+      color: var(--gray);
+      font-style: italic;
+      padding: 20px;
+    }
+
+    /* Therapist Details Panel */
+    .therapist-details-panel {
+      flex: 1;
+      max-width: 500px;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px var(--shadow);
+      border: 1px solid var(--light-gray);
+      position: relative;
+      z-index: 1;
+      display: none; /* Hidden by default */
+    }
+
+    .therapist-details-panel.show {
+      display: block;
+    }
+
+    .therapist-details-panel h3 {
+      color: var(--accent-pink);
+      font-size: 18px;
+      margin: 0 0 15px 0;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .therapist-info {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border: 1px solid var(--light-gray);
+    }
+
+    .therapist-info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .therapist-info-item:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .therapist-info-label {
+      font-weight: 600;
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .therapist-info-value {
+      color: var(--accent-pink);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .appointment-marks {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      border: 1px solid var(--light-gray);
+    }
+
+    .appointment-marks h4 {
+      color: var(--accent-pink);
+      font-size: 16px;
+      margin: 0 0 15px 0;
+      font-weight: 600;
+    }
+
+    .appointment-mark-item {
+      background: white;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .appointment-mark-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .appointment-mark-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .appointment-mark-date {
+      font-weight: 600;
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .appointment-mark-status {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .appointment-mark-status.completed {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .appointment-mark-status.scheduled {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .appointment-mark-status.cancelled {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .appointment-mark-details {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.4;
+    }
+
+    .no-appointments {
+      text-align: center;
+      color: var(--gray);
+      font-style: italic;
+      padding: 20px;
+    }
+
+    /* Clear Notifications Button */
+    #clearNotificationsBtn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+    }
+
+    #clearNotificationsBtn:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4);
+    }
+
+    #clearNotificationsBtn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Responsive Design for Side-by-Side Layout */
+    @media (max-width: 1200px) {
+      .containers-wrapper {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .data-updates-container,
+      .therapist-accounts-container {
+        max-width: none;
+        width: 100%;
+      }
+
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        padding: 25px 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-section {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+        align-items: center;
+      }
+
+      .clock-container {
+        min-width: 180px;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-section {
+        margin: 15px 20px;
+      }
+
+      .clock-container {
+        padding: 12px 16px;
+        min-width: 160px;
+      }
+
+      .clock-time {
+        font-size: 16px;
+      }
+
+      .clock-date {
+        font-size: 11px;
+      }
+
+      .clock-day {
+        font-size: 9px;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 15px;
+      }
+    }
+
+    .data-updates-container h3 {
+      color: var(--accent-pink);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .data-updates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      overflow-y: auto;
+      max-height: 400px;
+      padding: 10px 0;
+      scrollbar-width: thin;
+      width: 100%;
+    }
+
+    .data-updates-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .data-updates-list::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 3px;
+    }
+
+    .data-updates-list::-webkit-scrollbar-thumb {
+      background: var(--accent-pink);
+      border-radius: 3px;
+    }
+
+    .update-item {
+      width: 100%;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    .update-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    }
+
+    .update-item.new-appointment {
+      border-left: 4px solid #28a745;
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    }
+
+    .update-item.completed-appointment {
+      border-left: 4px solid #007bff;
+      background: linear-gradient(135deg, #cce7ff 0%, #b3d9ff 100%);
+    }
+
+    .update-item.new-reservation {
+      border-left: 4px solid #ffc107;
+      background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    }
+
+    .update-item.revenue-update {
+      border-left: 4px solid #6f42c1;
+      background: linear-gradient(135deg, #e2d9f3 0%, #d1c4e9 100%);
+    }
+
+    .update-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .update-icon {
+      font-size: 16px;
+    }
+
+    .update-type {
+      font-weight: 600;
+      font-size: 12px;
+      color: #495057;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .update-time {
+      font-size: 10px;
+      color: #6c757d;
+      margin-left: auto;
+    }
+
+    .update-content {
+      font-size: 13px;
+      color: #212529;
+      line-height: 1.4;
+    }
+
+    .update-details {
+      font-size: 11px;
+      color: #6c757d;
+      margin-top: 4px;
+    }
+
+    .loading-updates {
+      text-align: center;
+      color: #6c757d;
+      font-style: italic;
+      padding: 20px;
+    }
+
+    /* Footer */
+    footer {
+      display: none;
+      text-align: center;
+      padding: 12px;
+      margin-top: 20px;
+      background: var(--white);
+      color: var(--gray);
+      font-size: 13px;
+      border-top: 1px solid var(--light-gray);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-section">
+    <h1>Admin Dashboard</h1>
+    <!-- Compact Clock Section -->
+    <div class="clock-container">
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">Loading...</div>
+      <div class="clock-day" id="clockDay">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Notifications Section -->
+  <div id="notificationsSection" style="margin: 20px 30px; display: none;">
+    <h2 style="color: var(--accent-pink); font-size: 20px; margin-bottom: 15px;">Pending Requests</h2>
+    <div id="notificationsList"></div>
+  </div>
+
+  <section class="dashboard">
+    <div class="card" onclick="window.location.href='Appointment.html#appointments-today'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 9h18"/></svg>
+      </span>
+      <h2 id="appointmentsToday">—</h2>
+      <p>Pending Appointments Today</p>
+    </div>
+    <div class="card" onclick="window.location.href='Appointment.html#completed-appointments'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2l4-4"/></svg>
+      </span>
+      <h2 id="completedAppointments">—</h2>
+      <p>Completed Appointments</p>
+    </div>
+    <div class="card" onclick="window.location.href='create therapist account.html#accountsList'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg>
+      </span>
+      <h2 id="therapistsCount">—</h2>
+      <p>Active Therapists</p>
+    </div>
+    <div class="card" onclick="window.location.href='services.html#services-grid'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+      </span>
+      <h2 id="totalServices">—</h2>
+      <p>Total Services</p>
+    </div>
+    <div class="card" onclick="window.location.href='products.html#products-grid'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 3v4M8 3v4"/></svg>
+      </span>
+      <h2 id="totalProducts">—</h2>
+      <p>Total Products</p>
+    </div>
+    <div class="card" onclick="window.location.href='reservations.html#reservations-section'" style="cursor: pointer;">
+      <span style="display:block;margin-bottom:8px;">
+        <svg width="28" height="28" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8"/></svg>
+      </span>
+      <h2 id="pendingReservations">—</h2>
+      <p>Pending Reservations</p>
+    </div>
+  </section>
+
+  <!-- Containers Wrapper for Side-by-Side Layout -->
+  <div class="containers-wrapper">
+    <!-- New Data Updates Container -->
+    <div id="dataUpdatesContainer" class="data-updates-container">
+      <div style="margin-bottom: 15px;">
+        <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+          <span style="display:inline-block;vertical-align:middle;">
+            <svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8"/></svg>
+          </span>
+          Recent Activity & Updates
+        </h3>
+      </div>
+      <div id="dataUpdatesList" class="data-updates-list">
+        <div class="loading-updates">Loading recent updates...</div>
+      </div>
+    </div>
+
+    <!-- Consultation Pending Container -->
+    <div id="consultationPendingContainer" class="consultation-pending-container">
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span style="display:inline-block;vertical-align:middle;">
+          <svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h6"/></svg>
+        </span>
+        Consultation Pending Today
+      </h3>
+      <div id="consultationPendingList" class="consultation-pending-list">
+        <div class="loading-consultations">Loading consultation data...</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Last updated: <span id="lastUpdate">Loading...</span> | Auto-refresh every 5 seconds</p>
+  </footer>
+
+  <!-- Firebase Setup -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update, get, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    // Check authentication
+    onAuthStateChanged(auth, (user) => {
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        window.location.href = 'log in.html';
+        return;
+      }
+      
+      // Initialize clock
+      initializeClock();
+      
+      // Load dashboard data
+      loadDashboardData();
+      loadNotifications();
+      loadDataUpdates();
+      loadConsultationPending();
+    });
+
+    // Clock functionality
+    function initializeClock() {
+      updateClock();
+      // Update clock every second
+      setInterval(updateClock, 1000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      
+      // Format time in 12-hour format with AM/PM (like 12:00 AM, 1:30 PM)
+      const timeString = now.toLocaleTimeString('en-US', {
+        hour12: true,
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      
+      // Format date in macOS style
+      const dateString = now.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      // Format day of week in macOS style
+      const dayString = now.toLocaleDateString('en-US', {
+        weekday: 'long'
+      });
+      
+      // Update DOM elements
+      const clockTime = document.getElementById('clockTime');
+      const clockDate = document.getElementById('clockDate');
+      const clockDay = document.getElementById('clockDay');
+      
+      if (clockTime) clockTime.textContent = timeString;
+      if (clockDate) clockDate.textContent = dateString;
+      if (clockDay) clockDay.textContent = dayString;
+    }
+
+    function loadDashboardData() {
+      const updateTime = new Date().toLocaleString();
+      document.getElementById("lastUpdate").textContent = updateTime;
+
+      // Load Therapists Count
+      onValue(ref(db, 'therapist'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const activeTherapists = Object.values(data).filter(therapist => 
+          therapist.role === 'therapist' && 
+          therapist.platform === 'mobile' && 
+          therapist.isActive === true
+        );
+        document.getElementById("therapistsCount").textContent = activeTherapists.length;
+      });
+
+
+
+
+      // Load Appointments Data (Same source as appointment.html - both collections)
+      let allAppointments = [];
+      
+      // Load regular appointments
+      onValue(ref(db, 'appointments'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const adminAppointments = Object.entries(data).map(([id, apt]) => ({
+          id,
+          ...apt,
+          source: 'admin_appointments'
+        }));
+        
+        // Update allAppointments array
+        allAppointments = allAppointments.filter(apt => apt.source !== 'admin_appointments');
+        allAppointments = [...allAppointments, ...adminAppointments];
+        
+        updateAppointmentCounts();
+      });
+      
+      // Load user appointments
+      onValue(ref(db, 'user_appointments'), (snapshot) => {
+        const data = snapshot.val() || {};
+        let userAppointments = [];
+        
+        if (data) {
+          Object.keys(data).forEach(userId => {
+            const userAppts = data[userId];
+            if (userAppts) {
+              Object.keys(userAppts).forEach(appointmentId => {
+                const appointment = userAppts[appointmentId];
+                userAppointments.push({
+                  id: `${userId}_${appointmentId}`,
+                  ...appointment,
+                  source: 'user_appointments',
+                  userId: userId,
+                  userAppointmentId: appointmentId
+                });
+              });
+            }
+          });
+        }
+        
+        // Update allAppointments array
+        allAppointments = allAppointments.filter(apt => apt.source !== 'user_appointments');
+        allAppointments = [...allAppointments, ...userAppointments];
+        
+        updateAppointmentCounts();
+      });
+      
+      function updateAppointmentCounts() {
+        // Get today's date for exact filtering
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Count today's PENDING and SCHEDULED appointments
+        const appointmentsToday = allAppointments.filter(apt => 
+          apt.date === today && (apt.status === 'pending' || apt.status === 'scheduled')
+        ).length;
+        
+        // Count only appointments marked completed for today
+        const completedAppointments = allAppointments.filter(apt => 
+          apt.date === today && apt.status === 'completed'
+        ).length;
+        
+        document.getElementById("appointmentsToday").textContent = appointmentsToday;
+        document.getElementById("completedAppointments").textContent = completedAppointments;
+      }
+
+      // Load Reservations Data (Pending reservations for today only)
+      onValue(ref(db, 'user_reservations'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const today = new Date().toISOString().split('T')[0];
+        let pendingToday = 0;
+        Object.keys(data).forEach(userId => {
+          const userReservations = data[userId];
+          if (userReservations) {
+            Object.keys(userReservations).forEach(reservationId => {
+              const reservation = userReservations[reservationId];
+              const reservationDate = (reservation.reservationDate || reservation.reservedAt || '').split('T')[0];
+              if (['pending', 'reserved', 'waiting_for_approval'].includes(reservation.status) && reservationDate === today) {
+                pendingToday++;
+              }
+            });
+          }
+        });
+        document.getElementById("pendingReservations").textContent = pendingToday;
+      });
+
+      // Load Total Services Count
+      onValue(ref(db, 'services'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const services = Object.values(data).filter(service => !service.archived);
+        document.getElementById("totalServices").textContent = services.length;
+      });
+
+      // Load Total Products Count
+      onValue(ref(db, 'products'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const products = Object.values(data).filter(product => !product.archived);
+        document.getElementById("totalProducts").textContent = products.length;
+      });
+    }
+
+    // Load notifications
+    function loadNotifications() {
+      onValue(ref(db, 'admin_notifications'), (snapshot) => {
+        
+        const data = snapshot.val() || {};
+        const notifications = Object.entries(data)
+          .map(([key, value]) => ({ id: key, ...value }))
+          .filter(notification => 
+            notification.status === 'pending' && 
+            notification.type && 
+            (notification.type === 'cancel_request' || notification.type === 'reschedule_request')
+          )
+          .sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+
+        displayNotifications(notifications);
+      });
+    }
+
+    function displayNotifications(notifications) {
+      const notificationsSection = document.getElementById('notificationsSection');
+      const notificationsList = document.getElementById('notificationsList');
+
+      if (notifications.length === 0) {
+        notificationsSection.style.display = 'none';
+        return;
+      }
+
+      notificationsSection.style.display = 'block';
+      notificationsList.innerHTML = '';
+
+      notifications.forEach(notification => {
+        const notificationCard = createNotificationCard(notification);
+        notificationsList.appendChild(notificationCard);
+      });
+    }
+
+    // Function to check and hide notifications section if empty
+    function checkAndHideNotificationsSection() {
+      const notificationsList = document.getElementById('notificationsList');
+      const notificationsSection = document.getElementById('notificationsSection');
+      
+      if (notificationsList && notificationsList.children.length === 0) {
+        notificationsSection.style.display = 'none';
+      }
+    }
+
+    function createNotificationCard(notification) {
+      const card = document.createElement('div');
+      card.className = 'notification-card pending';
+      card.id = `notification-${notification.id}`;
+
+      const timeAgo = getTimeAgo(new Date(notification.requestedAt));
+      
+      card.innerHTML = `
+        <div class="notification-header">
+          <span class="notification-type">${notification.type.replace('_', ' ')}</span>
+          <span class="notification-time">${timeAgo}</span>
+        </div>
+        <div class="notification-message">${notification.message}</div>
+        <div class="notification-actions">
+          <button class="btn-approve" onclick="handleNotification('${notification.id}', 'approve')" id="approve-${notification.id}">Approve</button>
+          <button class="btn-reject" onclick="handleNotification('${notification.id}', 'reject')" id="reject-${notification.id}">Reject</button>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function handleNotification(notificationId, action) {
+      const notificationRef = ref(db, `admin_notifications/${notificationId}`);
+      
+      // Show loading state on buttons
+      const approveBtn = document.getElementById(`approve-${notificationId}`);
+      const rejectBtn = document.getElementById(`reject-${notificationId}`);
+      
+      if (action === 'approve') {
+        if (approveBtn) {
+          approveBtn.textContent = 'Processing...';
+          approveBtn.disabled = true;
+        }
+        if (rejectBtn) {
+          rejectBtn.disabled = true;
+        }
+        
+        // Immediately hide the notification card for better UX
+        const notificationCard = document.getElementById(`notification-${notificationId}`);
+        if (notificationCard) {
+          notificationCard.style.opacity = '0.5';
+          notificationCard.style.pointerEvents = 'none';
+        }
+        
+        // Update notification status
+        update(notificationRef, { 
+          status: 'approved', 
+          processedAt: new Date().toISOString(),
+          processedBy: 'Admin'
+        }).then(() => {
+          // Get notification details to update the appointment
+          return get(notificationRef);
+        }).then((snapshot) => {
+          const notification = snapshot.val();
+          if (notification) {
+            return updateAppointmentFromNotification(notification, action);
+          }
+        }).then(() => {
+          // Remove the notification from database after successful processing
+          return remove(notificationRef);
+        }).then(() => {
+          // Remove the notification card completely from DOM
+          const notificationCard = document.getElementById(`notification-${notificationId}`);
+          if (notificationCard) {
+            notificationCard.remove();
+            // Check if notifications section should be hidden
+            checkAndHideNotificationsSection();
+          }
+        }).catch((error) => {
+          console.error('Error processing approval:', error);
+          // Reset button states on error
+          if (approveBtn) {
+            approveBtn.textContent = 'Approve';
+            approveBtn.disabled = false;
+          }
+          if (rejectBtn) {
+            rejectBtn.disabled = false;
+          }
+        });
+      } else if (action === 'reject') {
+        if (rejectBtn) {
+          rejectBtn.textContent = 'Processing...';
+          rejectBtn.disabled = true;
+        }
+        if (approveBtn) {
+          approveBtn.disabled = true;
+        }
+        
+        // Immediately hide the notification card for better UX
+        const notificationCard = document.getElementById(`notification-${notificationId}`);
+        if (notificationCard) {
+          notificationCard.style.opacity = '0.5';
+          notificationCard.style.pointerEvents = 'none';
+        }
+        
+        // Update notification status
+        update(notificationRef, { 
+          status: 'rejected', 
+          processedAt: new Date().toISOString(),
+          processedBy: 'Admin'
+        }).then(() => {
+          // Get notification details to update the appointment
+          return get(notificationRef);
+        }).then((snapshot) => {
+          const notification = snapshot.val();
+          if (notification) {
+            return updateAppointmentFromNotification(notification, action);
+          }
+        }).then(() => {
+          // Remove the notification from database after successful processing
+          return remove(notificationRef);
+        }).then(() => {
+          // Remove the notification card completely from DOM
+          const notificationCard = document.getElementById(`notification-${notificationId}`);
+          if (notificationCard) {
+            notificationCard.remove();
+            // Check if notifications section should be hidden
+            checkAndHideNotificationsSection();
+          }
+        }).catch((error) => {
+          console.error('Error processing rejection:', error);
+          // Reset button states on error
+          if (rejectBtn) {
+            rejectBtn.textContent = 'Reject';
+            rejectBtn.disabled = false;
+          }
+          if (approveBtn) {
+            approveBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    function updateAppointmentFromNotification(notification, action) {
+      const userAppointmentRef = ref(db, `user_appointments/${notification.customerId}/${notification.appointmentId}`);
+      
+      if (action === 'approve') {
+        if (notification.type === 'cancel_request') {
+          // Update user appointment to cancelled
+          update(userAppointmentRef, { 
+            status: 'cancelled',
+            cancelledAt: new Date().toISOString(),
+            cancelledBy: 'Admin',
+            updatedAt: new Date().toISOString()
+          });
+        } else if (notification.type === 'reschedule_request') {
+          // Update user appointment with new date and time
+          update(userAppointmentRef, { 
+            status: 'rescheduled',
+            date: notification.newDate,
+            time: notification.newTime,
+            rescheduledAt: new Date().toISOString(),
+            rescheduledBy: 'Admin',
+            originalDate: notification.originalDate,
+            originalTime: notification.originalTime,
+            updatedAt: new Date().toISOString()
+          });
+        }
+      } else if (action === 'reject') {
+        // Revert appointment status back to scheduled and mark as rejected
+        update(userAppointmentRef, {
+          status: 'scheduled',
+          approvalRejected: true,
+          rejectedAt: new Date().toISOString(),
+          rejectedBy: 'Admin',
+          rejectionReason: 'Admin rejected the request',
+          // Clear approval-related fields
+          approvalType: null,
+          requestedAt: null,
+          requestedNewDate: null,
+          requestedNewTime: null,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    }
+
+    function getTimeAgo(date) {
+      const now = new Date();
+      const diffInSeconds = Math.floor((now - date) / 1000);
+      
+      if (diffInSeconds < 60) return 'Just now';
+      if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+      if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+      return `${Math.floor(diffInSeconds / 86400)}d ago`;
+    }
+
+    // Load data updates
+    function loadDataUpdates() {
+      const updatesList = document.getElementById('dataUpdatesList');
+      const allUpdates = [];
+
+      // Load recent appointments
+      onValue(ref(db, 'appointments'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const appointments = Object.entries(data).map(([key, value]) => ({
+          id: key,
+          ...value,
+          type: 'appointment'
+        }));
+
+        // Get recent appointments (last 24 hours)
+        const recentAppointments = appointments.filter(apt => {
+          const createdAt = apt.createdAt || apt.created_at;
+          if (!createdAt) return false;
+          const createdDate = new Date(createdAt);
+          const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+          return createdDate > oneDayAgo;
+        }).sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+
+        // Load recent user appointments
+        onValue(ref(db, 'user_appointments'), (snapshot) => {
+          const userData = snapshot.val() || {};
+          const userAppointments = [];
+          
+          Object.entries(userData).forEach(([userId, userAppts]) => {
+            Object.entries(userAppts).forEach(([apptId, appt]) => {
+              userAppointments.push({
+                id: `${userId}_${apptId}`,
+                ...appt,
+                userId: userId,
+                type: 'user_appointment'
+              });
+            });
+          });
+
+          // Get recent user appointments (last 24 hours)
+          const recentUserAppointments = userAppointments.filter(apt => {
+            const createdAt = apt.createdAt || apt.created_at;
+            if (!createdAt) return false;
+            const createdDate = new Date(createdAt);
+            const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+            return createdDate > oneDayAgo;
+          }).sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
+
+          // Load recent reservations
+          onValue(ref(db, 'user_reservations'), (snapshot) => {
+            
+            const resData = snapshot.val() || {};
+            const reservations = [];
+            
+            Object.entries(resData).forEach(([userId, userReservations]) => {
+              Object.entries(userReservations).forEach(([resId, res]) => {
+                reservations.push({
+                  id: `${userId}_${resId}`,
+                  ...res,
+                  userId: userId,
+                  type: 'reservation'
+                });
+              });
+            });
+
+            // Get recent reservations (last 24 hours)
+            const recentReservations = reservations.filter(res => {
+              const createdAt = res.createdAt || res.created_at || res.reservationDate;
+              if (!createdAt) return false;
+              const createdDate = new Date(createdAt);
+              const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+              return createdDate > oneDayAgo;
+            }).sort((a, b) => new Date(b.createdAt || b.created_at || b.reservationDate) - new Date(a.createdAt || a.created_at || a.reservationDate));
+
+            // Combine all updates
+            const allRecentUpdates = [
+              ...recentAppointments.map(apt => ({ ...apt, updateType: 'new-appointment' })),
+              ...recentUserAppointments.map(apt => ({ ...apt, updateType: 'new-appointment' })),
+              ...recentReservations.map(res => ({ ...res, updateType: 'new-reservation' }))
+            ];
+
+            // Add completed appointments
+            const completedAppointments = [
+              ...appointments.filter(apt => apt.status === 'completed'),
+              ...userAppointments.filter(apt => apt.status === 'completed')
+            ].map(apt => ({ ...apt, updateType: 'completed-appointment' }));
+
+            allRecentUpdates.push(...completedAppointments);
+
+            // Sort by date and take the most recent 10
+            const sortedUpdates = allRecentUpdates
+              .sort((a, b) => {
+                const dateA = new Date(a.createdAt || a.created_at || a.completedAt || a.completed_at || 0);
+                const dateB = new Date(b.createdAt || b.created_at || b.completedAt || b.completed_at || 0);
+                return dateB - dateA;
+              })
+              .slice(0, 10);
+
+            displayDataUpdates(sortedUpdates);
+          });
+        });
+      });
+    }
+
+    function displayDataUpdates(updates) {
+      const updatesList = document.getElementById('dataUpdatesList');
+      
+      if (updates.length === 0) {
+        updatesList.innerHTML = '<div class="loading-updates">No recent updates found</div>';
+        return;
+      }
+
+      updatesList.innerHTML = '';
+      
+      updates.forEach(update => {
+        const updateItem = createUpdateItem(update);
+        updatesList.appendChild(updateItem);
+      });
+    }
+
+    function createUpdateItem(update) {
+      const item = document.createElement('div');
+      item.className = `update-item ${update.updateType}`;
+      item.style.cursor = 'pointer';
+      
+      const timeAgo = getTimeAgo(new Date(update.createdAt || update.created_at || update.completedAt || update.completed_at || Date.now()));
+      
+      let iconSVG, type, content, details, targetPage;
+      switch (update.updateType) {
+        case 'new-appointment':
+          iconSVG = `<svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 9h18"/></svg>`;
+          type = 'New Appointment';
+          content = `${update.customer || update.customerName || 'Customer'} booked ${update.service || 'service'}`;
+          details = `${update.date} at ${update.time} • ₱${update.price || 0}`;
+          targetPage = 'Appointment.html#appointments-today';
+          break;
+        case 'completed-appointment':
+          iconSVG = `<svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2l4-4"/></svg>`;
+          type = 'Completed';
+          content = `${update.customer || update.customerName || 'Customer'} completed ${update.service || 'service'}`;
+          details = `Completed on ${update.date} • ₱${update.price || 0}`;
+          targetPage = 'Appointment.html#completed-appointments';
+          break;
+        case 'new-reservation':
+          iconSVG = `<svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 3v4M8 3v4"/></svg>`;
+          type = 'New Reservation';
+          content = `${update.customerName || 'Customer'} reserved ${update.productName || 'product'}`;
+          details = `Qty: ${update.quantity || 1} • ₱${update.totalPrice || 0}`;
+          targetPage = 'reservations.html#reservations-section';
+          break;
+        default:
+          iconSVG = `<svg width="18" height="18" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8"/></svg>`;
+          type = 'Update';
+          content = 'System update';
+          details = 'Recent activity';
+          targetPage = 'inventory.html#appts-revenue';
+      }
+      item.innerHTML = `
+        <div class="update-header">
+          <span class="update-icon">${iconSVG}</span>
+          <span class="update-type">${type}</span>
+          <span class="update-time">${timeAgo}</span>
+        </div>
+        <div class="update-content">${content}</div>
+        <div class="update-details">${details}</div>
+      `;
+      
+      // Add click handler to navigate to corresponding page
+      item.addEventListener('click', function() {
+        window.location.href = targetPage;
+      });
+      
+      return item;
+    }
+
+    // Load consultation pending data
+    function loadConsultationPending() {
+      const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+      
+      // Load from user_consultations
+      onValue(ref(db, 'user_consultations'), (snapshot) => {
+        const data = snapshot.val() || {};
+        let allConsultations = [];
+        
+        // Process user consultations
+        Object.entries(data).forEach(([userId, userConsultations]) => {
+          if (userConsultations) {
+            Object.entries(userConsultations).forEach(([consultationId, consultation]) => {
+              if (consultation && consultation.date === today && 
+                  (consultation.status === 'scheduled' || consultation.status === 'pending')) {
+                allConsultations.push({
+                  id: consultationId,
+                  userId: userId,
+                  ...consultation,
+                  source: 'user_consultations'
+                });
+              }
+            });
+          }
+        });
+
+        // Load from admin consultations
+        onValue(ref(db, 'consultations'), (adminSnapshot) => {
+          const adminData = adminSnapshot.val() || {};
+          Object.entries(adminData).forEach(([consultationId, consultation]) => {
+            if (consultation && consultation.date === today && 
+                (consultation.status === 'scheduled' || consultation.status === 'pending')) {
+              allConsultations.push({
+                id: consultationId,
+                ...consultation,
+                source: 'admin_consultations'
+              });
+            }
+          });
+
+          // Sort by time
+          allConsultations.sort((a, b) => {
+            const timeA = a.time || '00:00';
+            const timeB = b.time || '00:00';
+            return timeA.localeCompare(timeB);
+          });
+
+          displayConsultationPending(allConsultations);
+        });
+      });
+    }
+
+    function displayConsultationPending(consultations) {
+      const consultationPendingList = document.getElementById('consultationPendingList');
+      
+      if (consultations.length === 0) {
+        consultationPendingList.innerHTML = '<div class="loading-consultations">No pending consultations for today</div>';
+        return;
+      }
+
+      consultationPendingList.innerHTML = '';
+      
+      consultations.forEach(consultation => {
+        const consultationItem = createConsultationItem(consultation);
+        consultationPendingList.appendChild(consultationItem);
+      });
+    }
+
+    function createConsultationItem(consultation) {
+      const item = document.createElement('div');
+      item.className = 'consultation-item pending';
+      
+      const customerName = consultation.customer || consultation.customerName || consultation.name || 'Unknown Customer';
+      const time = consultation.time || 'No time set';
+      const consultationType = consultation.consultationType || 'virtual';
+      const status = consultation.status || 'pending';
+      
+      item.innerHTML = `
+        <div class="consultation-item-header">
+          <span style="margin-right:8px;display:inline-block;vertical-align:middle;">
+            <svg width="16" height="16" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h6"/></svg>
+          </span>
+          <div class="consultation-customer">${customerName}</div>
+          <div class="consultation-time">${time}</div>
+        </div>
+        <div class="consultation-details">
+          <div class="consultation-type">${consultationType} consultation</div>
+          <div class="consultation-status ${status}">${status}</div>
+        </div>
+      `;
+      
+      // Add click handler to navigate to consultation management
+      item.addEventListener('click', function() {
+        window.location.href = 'consultation.html#consultations-section';
+      });
+      
+      return item;
+    }
+
+    // Show therapist details in the right panel
+    function showTherapistDetails(therapist) {
+      const detailsPanel = document.getElementById('therapistDetailsPanel');
+      const therapistName = document.getElementById('therapistName');
+      const therapistEmail = document.getElementById('therapistEmail');
+      const therapistStatus = document.getElementById('therapistStatus');
+      const therapistPlatform = document.getElementById('therapistPlatform');
+      
+      // Remove selection from all therapist items
+      document.querySelectorAll('.therapist-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      
+      // Add selection to clicked item
+      event.currentTarget.classList.add('selected');
+      
+      // Update therapist info
+      therapistName.textContent = therapist.fullName || therapist.name || 'Unknown Name';
+      therapistEmail.textContent = therapist.email || 'No email';
+      therapistStatus.textContent = therapist.isActive ? 'Active' : 'Inactive';
+      therapistPlatform.textContent = therapist.platform || 'Unknown';
+      
+      // Show the details panel
+      detailsPanel.classList.add('show');
+      
+      // Load appointment records for this therapist
+      loadTherapistAppointments(therapist.uid);
+    }
+
+    // Load therapist appointment records
+    function loadTherapistAppointments(therapistUid) {
+      const appointmentMarksList = document.getElementById('appointmentMarksList');
+      appointmentMarksList.innerHTML = '<div class="no-appointments">Loading appointment records...</div>';
+      
+      // Load appointments from user_appointments where therapist marked them complete/cancelled
+      onValue(ref(db, 'user_appointments'), (snapshot) => {
+        const data = snapshot.val() || {};
+        const therapistAppointments = [];
+        
+        Object.entries(data).forEach(([userId, userAppointments]) => {
+          if (userAppointments) {
+            Object.entries(userAppointments).forEach(([appointmentId, appointment]) => {
+              // Check if this appointment was marked complete or cancelled by this therapist
+              if (appointment.status === 'completed' || appointment.status === 'cancelled') {
+                // Check if the therapist who marked it matches our selected therapist
+                if (appointment.markedBy === therapistUid || 
+                    appointment.completedBy === therapistUid || 
+                    appointment.cancelledBy === therapistUid ||
+                    appointment.therapistId === therapistUid ||
+                    appointment.therapistUid === therapistUid) {
+                  
+                  therapistAppointments.push({
+                    id: `${userId}_${appointmentId}`,
+                    userId: userId,
+                    appointmentId: appointmentId,
+                    ...appointment
+                  });
+                }
+              }
+            });
+          }
+        });
+        
+        // Sort by date (newest first)
+        therapistAppointments.sort((a, b) => {
+          const dateA = new Date(a.date || a.appointmentDate || a.completedAt || a.cancelledAt || 0);
+          const dateB = new Date(b.date || b.appointmentDate || b.completedAt || b.cancelledAt || 0);
+          return dateB - dateA;
+        });
+        
+        displayTherapistAppointments(therapistAppointments);
+      });
+    }
+
+    // Display therapist appointments
+    function displayTherapistAppointments(appointments) {
+      const appointmentMarksList = document.getElementById('appointmentMarksList');
+      
+      if (appointments.length === 0) {
+        appointmentMarksList.innerHTML = '<div class="no-appointments">No appointment records found</div>';
+        return;
+      }
+      
+      appointmentMarksList.innerHTML = '';
+      
+      appointments.forEach(appointment => {
+        const appointmentItem = createAppointmentMarkItem(appointment);
+        appointmentMarksList.appendChild(appointmentItem);
+      });
+    }
+
+    // Create appointment mark item
+    function createAppointmentMarkItem(appointment) {
+      const item = document.createElement('div');
+      item.className = 'appointment-mark-item';
+      
+      const date = appointment.date || appointment.appointmentDate || 'Unknown Date';
+      const time = appointment.time || appointment.appointmentTime || 'Unknown Time';
+      const status = appointment.status || 'Unknown';
+      const serviceName = appointment.serviceName || appointment.service || 'Unknown Service';
+      const customerName = appointment.customerName || appointment.customer || 'Unknown Customer';
+      
+      // Get when it was marked (completed or cancelled)
+      const markedDate = appointment.completedAt || appointment.cancelledAt || appointment.updatedAt;
+      const markedDateFormatted = markedDate ? new Date(markedDate).toLocaleDateString() : 'Unknown';
+      
+      // Format status for display
+      const statusClass = status.toLowerCase();
+      const statusText = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+      
+      // Build appointment details, excluding database metadata fields
+      let appointmentDetails = '';
+      
+      // Add service information
+      if (serviceName && serviceName !== 'Unknown Service') {
+        appointmentDetails += `<strong>Service:</strong> ${serviceName}<br>`;
+      }
+      
+      // Add customer information (only if it's a name, not an ID)
+      if (customerName && customerName !== 'Unknown Customer' && !/^\d+$/.test(customerName)) {
+        appointmentDetails += `<strong>Customer:</strong> ${customerName}<br>`;
+      }
+      
+      // Add appointment date and time
+      if (date && date !== 'Unknown Date') {
+        appointmentDetails += `<strong>Appointment Date:</strong> ${date}<br>`;
+      }
+      
+      if (time && time !== 'Unknown Time') {
+        appointmentDetails += `<strong>Appointment Time:</strong> ${time}<br>`;
+      }
+      
+      // Add status information
+      appointmentDetails += `<strong>Status:</strong> ${statusText}<br>`;
+      
+      // Add when it was marked (only if available)
+      if (markedDateFormatted && markedDateFormatted !== 'Unknown') {
+        appointmentDetails += `<strong>Marked ${status === 'completed' ? 'Complete' : 'Cancelled'}:</strong> ${markedDateFormatted}`;
+      }
+      
+      // Add any additional relevant fields (excluding database metadata)
+      const excludeFields = [
+        'completedAt', 'completedBy', 'createdAt', 'createdBy', 'customer', 
+        'customerId', 'userId', 'appointmentId', 'id', 'markedBy', 'cancelledBy',
+        'updatedAt', 'created_at', 'updated_at', 'therapistId', 'therapistUid'
+      ];
+      
+      Object.keys(appointment).forEach(key => {
+        if (!excludeFields.includes(key) && 
+            appointment[key] && 
+            appointment[key] !== 'Unknown' && 
+            appointment[key] !== 'N/A' &&
+            typeof appointment[key] === 'string' &&
+            appointment[key].trim() !== '') {
+          
+          // Skip if it's already included above
+          if (!['date', 'time', 'status', 'serviceName', 'service', 'customerName', 'customer'].includes(key)) {
+            const fieldName = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+            appointmentDetails += `<strong>${fieldName}:</strong> ${appointment[key]}<br>`;
+          }
+        }
+      });
+      
+      item.innerHTML = `
+        <div class="appointment-mark-header">
+          <span class="appointment-mark-date">${date} at ${time}</span>
+          <span class="appointment-mark-status ${statusClass}">${statusText}</span>
+        </div>
+        <div class="appointment-mark-details">
+          ${appointmentDetails}
+        </div>
+      `;
+      
+      return item;
+    }
+
+    // Auto-refresh data every 5 seconds
+    setInterval(loadDashboardData, 5000);
+    setInterval(loadNotifications, 5000);
+    setInterval(loadDataUpdates, 10000); // Update data updates every 10 seconds
+  // setInterval(loadTherapistAccounts, 10000); // Update therapist accounts every 10 seconds (function not defined)
+
+    // Make functions globally accessible
+    window.handleNotification = handleNotification;
+  </script>
+</body>
+</html>

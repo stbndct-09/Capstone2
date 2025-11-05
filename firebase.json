@@ -1,0 +1,8 @@
+{
+  "database": {
+    "rules": "firebase-database-rules-complete-updated.json"
+  },
+  "projects": {
+    "default": "capstone2-329da"
+  }
+}

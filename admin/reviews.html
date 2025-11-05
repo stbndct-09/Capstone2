@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews & Ratings Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-pink: #e295b7;
+      --soft-pink: #f8cdda;
+      --light-pink: #fcefee;
+      --accent-pink: #d1839e;
+      --white: #ffffff;
+      --gray: #6c757d;
+      --light-gray: #f5f5f5;
+      --border-gray: #e9ecef;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --info: #17a2b8;
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.12);
+      --border-radius: 12px;
+      --border-radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--light-gray);
+      color: var(--gray);
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    /* Page Header */
+    .page-header {
+      background: var(--white);
+      padding: 24px 32px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      border: 1px solid var(--border-gray);
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-pink);
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: var(--gray);
+      font-size: 1.1rem;
+    }
+
+    /* Navigation */
+    .nav-tabs {
+      display: flex;
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border-gray);
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 16px 24px;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--gray);
+      transition: all 0.3s ease;
+      border-right: 1px solid var(--border-gray);
+    }
+
+    .nav-tab:last-child {
+      border-right: none;
+    }
+
+    .nav-tab:hover {
+      background: var(--light-pink);
+      color: var(--accent-pink);
+    }
+
+    .nav-tab.active {
+      background: var(--primary-pink);
+      color: var(--white);
+    }
+
+    /* Content Container */
+    .content-container {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-gray);
+      overflow: hidden;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      padding: 20px;
+      border-radius: var(--border-radius-sm);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-gray);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card.appointments .stat-number { color: var(--info); }
+    .stat-card.products .stat-number { color: var(--success); }
+    .stat-card.average .stat-number { color: var(--warning); }
+    .stat-card.total .stat-number { color: var(--primary-pink); }
+
+    /* Review List */
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .review-card {
+      background: var(--white);
+      border: 1px solid var(--border-gray);
+      border-radius: var(--border-radius-sm);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+    }
+
+    .review-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .review-info {
+      flex: 1;
+    }
+
+    .review-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-pink);
+      margin-bottom: 8px;
+    }
+
+    .review-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .meta-item i {
+      width: 16px;
+      text-align: center;
+    }
+
+    .rating-stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+
+    .star {
+      color: #ffc107;
+      font-size: 1.2rem;
+    }
+
+    .star.empty {
+      color: var(--border-gray);
+    }
+
+    .review-type {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .type-appointment {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .type-product {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .review-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .detail-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      font-size: 1rem;
+      color: var(--accent-pink);
+      font-weight: 500;
+    }
+
+    .review-comment {
+      background: var(--light-gray);
+      padding: 12px;
+      border-radius: var(--border-radius-sm);
+      margin-bottom: 16px;
+      font-style: italic;
+      border-left: 4px solid var(--primary-pink);
+    }
+
+    .review-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-approve {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .btn-approve:hover:not(:disabled) {
+      background: #218838;
+      transform: translateY(-1px);
+    }
+
+    .btn-reject {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    .btn-reject:hover:not(:disabled) {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+
+    .btn-delete {
+      background: var(--warning);
+      color: var(--white);
+    }
+
+    .btn-delete:hover:not(:disabled) {
+      background: #e0a800;
+      transform: translateY(-1px);
+    }
+
+    /* Loading States */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      color: var(--gray);
+    }
+
+    .loading i {
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--border-gray);
+    }
+
+    .empty-state h3 {
+      margin-bottom: 8px;
+      color: var(--accent-pink);
+    }
+
+    .empty-state p {
+      color: var(--gray);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+
+      .page-header {
+        padding: 16px 20px;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+      }
+
+      .nav-tab {
+        border-right: none;
+        border-bottom: 1px solid var(--border-gray);
+      }
+
+      .nav-tab:last-child {
+        border-bottom: none;
+      }
+
+      .review-details {
+        grid-template-columns: 1fr;
+      }
+
+      .review-actions {
+        justify-content: center;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Debug Console */
+    .debug-console {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      font-family: monospace;
+      font-size: 12px;
+      max-width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+    }
+
+    .debug-console.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-star"></i>
+      Reviews & Ratings Management
+    </h1>
+    <p class="page-subtitle">Manage customer reviews and ratings for appointments and products</p>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="all">
+      <i class="fas fa-list"></i>
+      All Reviews
+    </button>
+    <button class="nav-tab" data-tab="appointments">
+      <i class="fas fa-calendar-check"></i>
+      Appointment Reviews
+    </button>
+    <button class="nav-tab" data-tab="products">
+      <i class="fas fa-box"></i>
+      Product Reviews
+    </button>
+    <button class="nav-tab" data-tab="pending">
+      <i class="fas fa-clock"></i>
+      Pending Approval
+    </button>
+  </div>
+
+  <!-- Content Container -->
+  <div class="content-container">
+    <!-- Stats Section -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card total">
+        <div class="stat-number" id="totalReviews">0</div>
+        <div class="stat-label">Total Reviews</div>
+      </div>
+      <div class="stat-card appointments">
+        <div class="stat-number" id="appointmentReviews">0</div>
+        <div class="stat-label">Appointment Reviews</div>
+      </div>
+      <div class="stat-card products">
+        <div class="stat-number" id="productReviews">0</div>
+        <div class="stat-label">Product Reviews</div>
+      </div>
+      <div class="stat-card average">
+        <div class="stat-number" id="averageRating">0.0</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+
+    <!-- All Reviews Tab -->
+    <div class="tab-content active" id="all-tab">
+      <div class="review-list" id="allReviewsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading reviews...
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment Reviews Tab -->
+    <div class="tab-content" id="appointments-tab">
+      <div class="review-list" id="appointmentReviewsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading appointment reviews...
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Reviews Tab -->
+    <div class="tab-content" id="products-tab">
+      <div class="review-list" id="productReviewsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading product reviews...
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Reviews Tab -->
+    <div class="tab-content" id="pending-tab">
+      <div class="review-list" id="pendingReviewsList">
+        <div class="loading">
+          <i class="fas fa-spinner"></i>
+          Loading pending reviews...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div class="debug-console" id="debugConsole">
+    <div>Debug Console</div>
+    <div id="debugMessages"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getDatabase, ref, onValue, update, remove } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    // Global variables
+    let allReviews = [];
+    let currentUser = null;
+
+    // Debug logging
+    function debugLog(message) {
+      const debugConsole = document.getElementById('debugConsole');
+      const debugMessages = document.getElementById('debugMessages');
+      const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      debugMessages.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+      debugConsole.scrollTop = debugConsole.scrollHeight;
+      console.log(`[${timestamp}] ${message}`);
+    }
+
+    // Show debug console (Ctrl+D)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'd') {
+        const debugConsole = document.getElementById('debugConsole');
+        debugConsole.classList.toggle('show');
+      }
+    });
+
+    // Authentication check
+    onAuthStateChanged(auth, (user) => {
+      debugLog(`🔐 Auth state changed: ${user ? `User: ${user.email} (${user.uid})` : 'No user'}`);
+      
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        debugLog('❌ User not authorized, redirecting to login...');
+        window.location.href = 'log in.html';
+        return;
+      }
+      
+      currentUser = user;
+      debugLog('✅ User authorized, loading reviews...');
+      loadReviews();
+    });
+
+    // Tab switching
+    function showTab(tabName) {
+      debugLog(`🔄 Switching to tab: ${tabName}`);
+      
+      // Update tab buttons
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+      
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+      
+      // Render appropriate content
+      renderContentByTab(tabName);
+    }
+
+    // Load reviews
+    function loadReviews() {
+      debugLog('🔄 Loading reviews from database...');
+      
+      const reviewsRef = ref(database, 'ratings');
+      onValue(reviewsRef, (snapshot) => {
+        debugLog(`📊 Reviews snapshot received: ${snapshot.exists()}`);
+        const data = snapshot.val();
+        
+        if (data) {
+          allReviews = Object.entries(data).map(([id, review]) => ({
+            id,
+            ...review
+          }));
+          debugLog(`✅ Loaded ${allReviews.length} reviews`);
+          updateStats();
+          renderAllReviews();
+        } else {
+          debugLog('❌ No reviews found');
+          allReviews = [];
+          updateStats();
+          renderAllReviews();
+        }
+      }, (error) => {
+        debugLog(`❌ Error loading reviews: ${error.message}`);
+      });
+    }
+
+    // Update statistics
+    function updateStats() {
+      const total = allReviews.length;
+      const appointments = allReviews.filter(r => r.type === 'appointment').length;
+      const products = allReviews.filter(r => r.type === 'product').length;
+      const average = total > 0 ? (allReviews.reduce((sum, r) => sum + (r.rating || 0), 0) / total).toFixed(1) : 0;
+      
+      document.getElementById('totalReviews').textContent = total;
+      document.getElementById('appointmentReviews').textContent = appointments;
+      document.getElementById('productReviews').textContent = products;
+      document.getElementById('averageRating').textContent = average;
+      
+      debugLog(`📊 Stats updated: Total=${total}, Appointments=${appointments}, Products=${products}, Average=${average}`);
+    }
+
+    // Render content by tab
+    function renderContentByTab(tabName) {
+      debugLog(`🔄 Rendering content for tab: ${tabName}`);
+      
+      switch (tabName) {
+        case 'all':
+          renderAllReviews();
+          break;
+        case 'appointments':
+          renderAppointmentReviews();
+          break;
+        case 'products':
+          renderProductReviews();
+          break;
+        case 'pending':
+          renderPendingReviews();
+          break;
+        default:
+          renderAllReviews();
+      }
+    }
+
+    // Render all reviews
+    function renderAllReviews() {
+      debugLog('🔄 Rendering all reviews...');
+      renderReviewsList(allReviews, 'allReviewsList');
+    }
+
+    // Render appointment reviews
+    function renderAppointmentReviews() {
+      debugLog('🔄 Rendering appointment reviews...');
+      const appointmentReviews = allReviews.filter(r => r.type === 'appointment');
+      renderReviewsList(appointmentReviews, 'appointmentReviewsList');
+    }
+
+    // Render product reviews
+    function renderProductReviews() {
+      debugLog('🔄 Rendering product reviews...');
+      const productReviews = allReviews.filter(r => r.type === 'product');
+      renderReviewsList(productReviews, 'productReviewsList');
+    }
+
+    // Render pending reviews
+    function renderPendingReviews() {
+      debugLog('🔄 Rendering pending reviews...');
+      const pendingReviews = allReviews.filter(r => !r.approved);
+      renderReviewsList(pendingReviews, 'pendingReviewsList');
+    }
+
+    // Render reviews list
+    function renderReviewsList(reviews, containerId) {
+      const container = document.getElementById(containerId);
+      
+      if (reviews.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-star"></i>
+            <h3>No reviews found</h3>
+            <p>There are no reviews in this category.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = reviews.map(review => createReviewCard(review)).join('');
+      debugLog(`✅ Rendered ${reviews.length} reviews`);
+    }
+
+    // Create review card HTML
+    function createReviewCard(review) {
+      const typeClass = review.type === 'appointment' ? 'type-appointment' : 'type-product';
+      const typeText = review.type === 'appointment' ? 'Appointment' : 'Product';
+      const actionButtons = getReviewActionButtons(review);
+      const stars = generateStars(review.rating || 0);
+      
+      return `
+        <div class="review-card">
+          <div class="review-header">
+            <div class="review-info">
+              <div class="review-title">${review.userName || 'Anonymous User'}</div>
+              <div class="review-meta">
+                <div class="meta-item">
+                  <i class="fas fa-user"></i>
+                  ${review.userName || 'Anonymous'}
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-calendar"></i>
+                  ${formatDate(review.timestamp)}
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-star"></i>
+                  ${review.rating || 0}/5
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-tag"></i>
+                  ${typeText}
+                </div>
+              </div>
+            </div>
+            <div class="review-type ${typeClass}">${typeText}</div>
+          </div>
+          
+          <div class="rating-stars">
+            ${stars}
+          </div>
+          
+          ${review.comment ? `
+            <div class="review-comment">
+              "${review.comment}"
+            </div>
+          ` : ''}
+          
+          <div class="review-details">
+            <div class="detail-group">
+              <div class="detail-label">User</div>
+              <div class="detail-value">${review.userName || 'Anonymous'}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Rating</div>
+              <div class="detail-value">${review.rating || 0}/5</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Type</div>
+              <div class="detail-value">${typeText}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Item ID</div>
+              <div class="detail-value">${review.itemId || 'N/A'}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Date</div>
+              <div class="detail-value">${formatDate(review.timestamp)}</div>
+            </div>
+            <div class="detail-group">
+              <div class="detail-label">Status</div>
+              <div class="detail-value">${review.approved ? 'Approved' : 'Pending'}</div>
+            </div>
+          </div>
+          
+          <div class="review-actions">
+            ${actionButtons}
+          </div>
+        </div>
+      `;
+    }
+
+    // Generate star rating display
+    function generateStars(rating) {
+      const fullStars = Math.floor(rating);
+      const hasHalfStar = rating % 1 !== 0;
+      let stars = '';
+      
+      for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+          stars += '<i class="fas fa-star star"></i>';
+        } else if (i === fullStars && hasHalfStar) {
+          stars += '<i class="fas fa-star-half-alt star"></i>';
+        } else {
+          stars += '<i class="fas fa-star star empty"></i>';
+        }
+      }
+      
+      return stars;
+    }
+
+    // Get review action buttons
+    function getReviewActionButtons(review) {
+      const buttons = [];
+      
+      if (!review.approved) {
+        buttons.push(`
+          <button class="action-btn btn-approve" onclick="approveReview('${review.id}')">
+            <i class="fas fa-check"></i>
+            Approve
+          </button>
+        `);
+      }
+      
+      buttons.push(`
+        <button class="action-btn btn-reject" onclick="rejectReview('${review.id}')">
+          <i class="fas fa-times"></i>
+          Reject
+        </button>
+      `);
+      
+      buttons.push(`
+        <button class="action-btn btn-delete" onclick="deleteReview('${review.id}')">
+          <i class="fas fa-trash"></i>
+          Delete
+        </button>
+      `);
+      
+      return buttons.join('');
+    }
+
+    // Approve review
+    async function approveReview(reviewId) {
+      debugLog(`🔄 Approving review ${reviewId}`);
+      
+      try {
+        const reviewRef = ref(database, `ratings/${reviewId}`);
+        await update(reviewRef, {
+          approved: true,
+          approvedAt: new Date().toISOString(),
+          approvedBy: currentUser?.uid || 'unknown'
+        });
+        
+        debugLog(`✅ Review ${reviewId} approved successfully`);
+        alert('Review approved successfully!');
+        
+      } catch (error) {
+        debugLog(`❌ Error approving review: ${error.message}`);
+        alert(`Error approving review: ${error.message}`);
+      }
+    }
+
+    // Reject review
+    async function rejectReview(reviewId) {
+      if (!confirm('Are you sure you want to reject this review?')) return;
+      
+      debugLog(`🔄 Rejecting review ${reviewId}`);
+      
+      try {
+        const reviewRef = ref(database, `ratings/${reviewId}`);
+        await update(reviewRef, {
+          approved: false,
+          rejected: true,
+          rejectedAt: new Date().toISOString(),
+          rejectedBy: currentUser?.uid || 'unknown'
+        });
+        
+        debugLog(`✅ Review ${reviewId} rejected successfully`);
+        alert('Review rejected successfully!');
+        
+      } catch (error) {
+        debugLog(`❌ Error rejecting review: ${error.message}`);
+        alert(`Error rejecting review: ${error.message}`);
+      }
+    }
+
+    // Delete review
+    async function deleteReview(reviewId) {
+      if (!confirm('Are you sure you want to permanently delete this review? This action cannot be undone.')) return;
+      
+      debugLog(`🔄 Deleting review ${reviewId}`);
+      
+      try {
+        const reviewRef = ref(database, `ratings/${reviewId}`);
+        await remove(reviewRef);
+        
+        debugLog(`✅ Review ${reviewId} deleted successfully`);
+        alert('Review deleted successfully!');
+        
+      } catch (error) {
+        debugLog(`❌ Error deleting review: ${error.message}`);
+        alert(`Error deleting review: ${error.message}`);
+      }
+    }
+
+    // Format date
+    function formatDate(dateString) {
+      if (!dateString) return 'Unknown';
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (error) {
+        return 'Invalid Date';
+      }
+    }
+
+    // Make functions globally accessible
+    window.showTab = showTab;
+    window.approveReview = approveReview;
+    window.rejectReview = rejectReview;
+    window.deleteReview = deleteReview;
+    window.loadReviews = loadReviews;
+    window.renderAllReviews = renderAllReviews;
+    window.renderAppointmentReviews = renderAppointmentReviews;
+    window.renderProductReviews = renderProductReviews;
+    window.renderPendingReviews = renderPendingReviews;
+    window.formatDate = formatDate;
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      debugLog('🚀 Reviews management page loaded');
+      
+      // Add tab click listeners
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.getAttribute('data-tab');
+          showTab(tabName);
+        });
+      });
+      
+      debugLog('✅ Event listeners attached');
+    });
+
+    // Test database connection
+    const testRef = ref(database, 'test');
+    update(testRef, { test: 'connection' }).then(() => {
+      debugLog('✅ Database connection test successful');
+      update(testRef, null); // Clean up test data
+    }).catch((error) => {
+      debugLog(`❌ Database connection test failed: ${error.message}`);
+    });
+  </script>
+</body>
+</html>

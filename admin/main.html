@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+  <style>
+    :root {
+  --primary-pink: #c7708a;
+  --light-pink: #e8b5c7;
+  --hover-pink: #d18599;
+  --text-dark: #333;
+  --text-muted: #666;
+  --white: #fff;
+  --background-pink: #c7708a;
+  --sidebar-width: 220px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background: var(--background-pink);
+      color: var(--text-dark);
+      padding: 8px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--white);
+      border-right: none;
+      border-radius: 20px;
+      margin-right: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-pink);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-links a {
+      padding: 12px 18px;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--light-pink);
+      color: var(--primary-pink);
+    }
+
+    .nav-links a.active {
+      background: var(--primary-pink);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* Logout button at bottom */
+    .logout-section {
+      padding: 20px;
+      margin-top: auto;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #dc3545;
+      color: var(--white);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+
+    .logout-btn:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .main iframe {
+      border: none;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div>
+  <h2 style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;vertical-align:middle;"><svg width="22" height="22" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg></span>Admin</h2>
+      <div class="nav-links">
+        <a href="home.html" target="contentFrame" class="active">Home</a>
+        <a href="Appointment.html" target="contentFrame">Appointment</a>
+        <a href="approval-requests.html" target="contentFrame">Approval Requests</a>
+        <a href="consultation.html" target="contentFrame">Consultation</a>
+        <a href="services.html" target="contentFrame">Services</a>
+        <a href="reservations.html" target="contentFrame">Reservations</a>
+        <a href="products.html" target="contentFrame">Products</a>
+        <a href="Promotion.html" target="contentFrame">Promotion</a>
+        <a href="raitings.html" target="contentFrame">Ratings</a>
+        <a href="inventory.html" target="contentFrame">Inventory</a>
+        <a href="create therapist account.html" target="contentFrame">Create Therapist Account</a>
+        <a href="change admin password.html" target="contentFrame">Change Admin Password</a>
+      </div>
+    </div>
+    <div class="logout-section">
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <iframe name="contentFrame" src="home.html"></iframe>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.firebasestorage.app",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    // Check auth state and redirect if not authorized
+    onAuthStateChanged(auth, (user) => {
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        // Not logged in or not an authorized admin
+        window.location.href = 'log in.html';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Logout button handler
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async function(e) {
+          e.preventDefault();
+          try {
+            await auth.signOut();
+            window.location.href = 'log in.html';
+          } catch (error) {
+            console.error('Error signing out:', error);
+          }
+        });
+      }
+
+      // Keep active link highlighted
+      const links = document.querySelectorAll(".nav-links a");
+      links.forEach(link => {
+        link.addEventListener("click", function() {
+          links.forEach(l => l.classList.remove("active"));
+          this.classList.add("active");
+        });
+      });
+    });
+  </script>
+</body>
+</html>

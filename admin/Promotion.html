@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promotions Management</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-pink: #e295b7;
+      --soft-pink: #f8cdda;
+      --light-pink: #fcefee;
+      --accent-pink: #d1839e;
+      --white: #ffffff;
+      --gray: #6c757d;
+      --light-gray: #f5f5f5;
+      --border-gray: #e9ecef;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --info: #17a2b8;
+      --dark: #343a40;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.12);
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.15);
+      --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+      --border-radius: 16px;
+      --border-radius-sm: 12px;
+      --border-radius-lg: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient-primary: linear-gradient(135deg, var(--primary-pink) 0%, var(--accent-pink) 100%);
+      --gradient-soft: linear-gradient(135deg, var(--soft-pink) 0%, var(--light-pink) 100%);
+      --gradient-bg: linear-gradient(135deg, var(--light-gray) 0%, #f1f3f5 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--gradient-bg);
+      color: var(--gray);
+      line-height: 1.6;
+      padding: 32px;
+      min-height: 100vh;
+      font-size: 15px;
+    }
+
+    /* Luxury Header */
+    header {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 40px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+      border: 1px solid var(--border-gray);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .header-content h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-content h1 i {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 24px;
+      background: var(--gradient-soft);
+      border-radius: var(--border-radius);
+      border: 1px solid rgba(226, 149, 183, 0.2);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .stat-item span:last-child {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Luxury Cards */
+    .card {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-gray);
+      margin-bottom: 32px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .card-header {
+      padding: 32px 40px;
+      border-bottom: 1px solid var(--border-gray);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--gradient-soft);
+    }
+
+    .card-header h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      margin: 0;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Premium Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--border-radius-sm);
+      padding: 14px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      text-decoration: none;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(226, 149, 183, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(226, 149, 183, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--gray);
+      border: 2px solid var(--border-gray);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-pink);
+      color: var(--primary-pink);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #20c997);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning), #e0a800);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .btn-warning:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger), #c82333);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn i {
+      font-size: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Luxury Promotion Grid */
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+      padding: 40px;
+    }
+
+    /* Premium Promotion Cards */
+    .promo-card {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-gray);
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .promo-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .promo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(226, 149, 183, 0.3);
+    }
+
+    .promo-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .promo-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: var(--transition);
+      border-bottom: 1px solid var(--border-gray);
+    }
+
+    .promo-card:hover .promo-image {
+      transform: scale(1.05);
+    }
+
+    .promo-image-placeholder {
+      width: 100%;
+      height: 200px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 48px;
+      transition: var(--transition);
+      border-bottom: 1px solid var(--border-gray);
+    }
+
+    .promo-card:hover .promo-image-placeholder {
+      transform: scale(1.05);
+    }
+
+    .promo-content {
+      padding: 24px;
+    }
+
+    .promo-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      margin: 0 0 12px 0;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .promo-description {
+      font-size: 14px;
+      color: var(--gray);
+      line-height: 1.6;
+      margin: 0 0 16px 0;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      font-weight: 500;
+    }
+
+    .promo-dates {
+      background: var(--gradient-soft);
+      padding: 12px 16px;
+      border-radius: var(--border-radius-sm);
+      font-size: 13px;
+      color: var(--dark);
+      margin-bottom: 16px;
+      font-weight: 600;
+      border-left: 4px solid var(--primary-pink);
+    }
+
+    /* Luxury Status Badges */
+    .promo-status {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-active {
+      background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
+      color: var(--success);
+      border: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+    .status-scheduled {
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(224, 168, 0, 0.1));
+      color: var(--warning);
+      border: 1px solid rgba(255, 193, 7, 0.2);
+    }
+
+    .status-expired {
+      background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(200, 35, 51, 0.1));
+      color: var(--danger);
+      border: 1px solid rgba(220, 53, 69, 0.2);
+    }
+
+    .promo-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .promo-actions .btn {
+      padding: 10px 16px;
+      font-size: 12px;
+      flex: 1;
+      text-align: center;
+      min-width: 80px;
+    }
+
+    /* Luxury Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--white) 0%, #fafbfc 100%);
+      padding: 40px;
+      border-radius: var(--border-radius-lg);
+      width: 600px;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-gray);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .modal-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+      border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    }
+
+    .modal[style*="flex"] .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-content h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-pink);
+      text-align: center;
+      margin: 0 0 32px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 16px 20px;
+      border: 2px solid var(--border-gray);
+      border-radius: var(--border-radius-sm);
+      font-size: 15px;
+      background: var(--white);
+      transition: var(--transition);
+      font-family: inherit;
+      font-weight: 500;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary-pink);
+      box-shadow: 0 0 0 4px rgba(226, 149, 183, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .modal-actions .btn {
+      min-width: 120px;
+    }
+
+    /* Luxury Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(226, 149, 183, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary-pink);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Luxury Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--gray);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      color: var(--primary-pink);
+      margin-bottom: 24px;
+      opacity: 0.7;
+    }
+
+    .empty-state div {
+      font-size: 1.2rem;
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    /* Luxury Alerts */
+    .alert {
+      padding: 16px 20px;
+      border-radius: var(--border-radius-sm);
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-left: 4px solid;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert-success {
+      background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
+      color: var(--success);
+      border-left-color: var(--success);
+    }
+
+    .alert-danger {
+      background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(200, 35, 51, 0.1));
+      color: var(--danger);
+      border-left-color: var(--danger);
+    }
+
+    .alert-warning {
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(224, 168, 0, 0.1));
+      color: var(--warning);
+      border-left-color: var(--warning);
+    }
+
+    /* Enhanced Image Styling */
+    .promo-image,
+    .promo-image-placeholder {
+      background: linear-gradient(45deg, #f8f9fa 25%, transparent 25%), 
+                  linear-gradient(-45deg, #f8f9fa 25%, transparent 25%), 
+                  linear-gradient(45deg, transparent 75%, #f8f9fa 75%), 
+                  linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-clip: padding-box;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .header-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .promo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 32px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 20px;
+      }
+
+      header {
+        padding: 32px 24px;
+      }
+
+      .header-content {
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+      }
+
+      .header-content h1 {
+        font-size: 2.5rem;
+      }
+
+      .header-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        width: 100%;
+      }
+
+      .stat-item {
+        padding: 20px 16px;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+      }
+
+      .card-header {
+        padding: 24px;
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .card-header h3 {
+        font-size: 1.5rem;
+      }
+
+      .promo-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 24px;
+      }
+
+      .modal-content {
+        padding: 32px 24px;
+        margin: 20px;
+      }
+
+      .promo-actions {
+        flex-direction: column;
+      }
+
+      .promo-actions .btn {
+        width: 100%;
+        min-width: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      header {
+        padding: 24px 20px;
+      }
+
+      .header-content h1 {
+        font-size: 2rem;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+      }
+
+      .card-header {
+        padding: 20px;
+      }
+
+      .card-header h3 {
+        font-size: 1.3rem;
+      }
+
+      .promo-grid {
+        padding: 20px;
+      }
+
+      .modal-content {
+        padding: 24px;
+        margin: 16px;
+        border-radius: var(--border-radius);
+      }
+
+      .promo-image,
+      .promo-image-placeholder {
+        height: 150px;
+      }
+
+      .promo-image-placeholder {
+        font-size: 36px;
+      }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary-pink);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-pink);
+    }
+
+    /* Enhanced File Input */
+    input[type="file"] {
+      padding: 12px 16px !important;
+      background: var(--light-gray) !important;
+      border: 2px dashed var(--border-gray) !important;
+      border-radius: var(--border-radius-sm) !important;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    input[type="file"]:hover {
+      border-color: var(--primary-pink) !important;
+      background: rgba(226, 149, 183, 0.1) !important;
+    }
+
+    input[type="file"]:focus {
+      border-color: var(--primary-pink) !important;
+      box-shadow: 0 0 0 4px rgba(226, 149, 183, 0.2) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Luxury Header -->
+  <header>
+    <div class="header-content">
+  
+      <div class="header-stats">
+        <div class="stat-item">
+          <span class="stat-value" id="totalPromotions">0</span>
+          <span>Total Promotions</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="activePromotions">0</span>
+          <span>Active</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="archivedPromotions">0</span>
+          <span>Archived</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Active Promotions -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-star"></i> Active Promotions</h3>
+        <button class="btn btn-primary" onclick="openModal()">
+          <i class="fas fa-plus"></i>
+          <span>Add Promotion</span>
+        </button>
+      </div>
+      <div class="promo-grid" id="activePromoGrid">
+        <div class="empty-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <div>Loading promotions...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Archived Promotions -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-archive"></i> Archived Promotions</h3>
+      </div>
+      <div class="promo-grid" id="archivedPromoGrid">
+        <div class="empty-state">
+          <i class="fas fa-archive"></i>
+          <div>No archived promotions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Luxury Modal -->
+  <div class="modal" id="promoModal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Add Promotion</h3>
+      <div id="alertContainer"></div>
+      
+      <form id="promoForm">
+        <div class="form-group">
+          <label for="promoTitle">Title *</label>
+          <input type="text" id="promoTitle" placeholder="Enter promotion title" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="promoDesc">Description *</label>
+          <textarea id="promoDesc" placeholder="Enter promotion description" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="promoImage">Image</label>
+          <input type="file" id="promoImage" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+          <label for="promoImageUrl">Image URL (alternative)</label>
+          <input type="url" id="promoImageUrl" placeholder="https://example.com/image.jpg">
+        </div>
+        
+        <div class="form-group">
+          <label for="promoStart">Start Date *</label>
+          <input type="date" id="promoStart" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="promoEnd">End Date *</label>
+          <input type="date" id="promoEnd" required>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">
+            <span id="saveBtnText">Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getDatabase, ref, push, set, remove, onValue, get } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+      authDomain: "capstone2-329da.firebaseapp.com",
+      databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+      projectId: "capstone2-329da",
+      storageBucket: "capstone2-329da.appspot.com",
+      messagingSenderId: "855749664286",
+      appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    let currentUser = null;
+    let promotions = [];
+    let archivedPromotions = [];
+    let editingId = null;
+
+    // Check authentication
+    onAuthStateChanged(auth, (user) => {
+      if (!user || !allowedAdminUids.includes(user.uid)) {
+        window.location.href = 'log in.html';
+        return;
+      }
+      currentUser = user;
+      loadPromotions();
+    });
+
+    // Load promotions
+    function loadPromotions() {
+      console.log('Loading promotions...');
+      
+      // Load active promotions
+      const promotionsRef = ref(database, 'promotions');
+      onValue(promotionsRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        promotions = Object.entries(data)
+          .map(([id, promo]) => ({ id, ...promo }))
+          .filter(promo => !promo.archived);
+        
+        renderActivePromotions();
+        updateStats();
+      }, (error) => {
+        console.error('Error loading promotions:', error);
+        showAlert('Error loading promotions: ' + error.message, 'danger');
+      });
+
+      // Load archived promotions
+      const archivedRef = ref(database, 'promotions/archived');
+      onValue(archivedRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        archivedPromotions = Object.entries(data)
+          .map(([id, promo]) => ({ id, ...promo }))
+          .filter(promo => promo.archived);
+        
+        renderArchivedPromotions();
+        updateStats();
+      }, (error) => {
+        console.error('Error loading archived promotions:', error);
+      });
+    }
+
+    // Render active promotions
+    function renderActivePromotions() {
+      const grid = document.getElementById('activePromoGrid');
+      if (!grid) return;
+
+      if (promotions.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><i class="fas fa-star"></i><div>No active promotions</div></div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      promotions.forEach(promo => {
+        const card = createPromoCard(promo, false);
+        grid.appendChild(card);
+      });
+    }
+
+    // Render archived promotions
+    function renderArchivedPromotions() {
+      const grid = document.getElementById('archivedPromoGrid');
+      if (!grid) return;
+
+      if (archivedPromotions.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><i class="fas fa-archive"></i><div>No archived promotions</div></div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      archivedPromotions.forEach(promo => {
+        const card = createPromoCard(promo, true);
+        grid.appendChild(card);
+      });
+    }
+
+    // Create promotion card
+    function createPromoCard(promo, isArchived) {
+      const card = document.createElement('div');
+      card.className = 'promo-card';
+      
+      const now = new Date().toISOString().slice(0, 10);
+      const isExpired = promo.end < now;
+      const isScheduled = promo.start > now;
+      const isExpiringSoon = !isScheduled && !isExpired && 
+        (new Date(promo.end) - new Date(now)) / (1000 * 60 * 60 * 24) <= 1;
+      
+      let statusClass = 'status-active';
+      let statusText = 'Active';
+      
+      if (isScheduled) {
+        statusClass = 'status-scheduled';
+        statusText = 'Scheduled';
+      } else if (isExpired) {
+        statusClass = 'status-expired';
+        statusText = 'Expired';
+      } else if (isExpiringSoon) {
+        statusClass = 'status-expired';
+        statusText = 'Expiring Soon';
+      }
+
+      card.innerHTML = `
+        ${promo.imageUrl ? 
+          `<img src="${escapeHtml(promo.imageUrl)}" alt="${escapeHtml(promo.title)}" class="promo-image">` : 
+          `<div class="promo-image-placeholder"><i class="fas fa-image"></i></div>`
+        }
+        <div class="promo-content">
+          <h3 class="promo-title">${escapeHtml(promo.title)}</h3>
+          <p class="promo-description">${escapeHtml(promo.desc)}</p>
+          <div class="promo-dates">
+            <strong>Duration:</strong> ${escapeHtml(promo.start)} to ${escapeHtml(promo.end)}
+          </div>
+          <div class="promo-status ${statusClass}">${statusText}</div>
+          <div class="promo-actions">
+            ${isArchived ? 
+              `<button class="btn btn-success" onclick="restorePromotion('${promo.id}')">
+                 <i class="fas fa-undo"></i><span>Restore</span>
+               </button>
+               <button class="btn btn-danger" onclick="deletePromotion('${promo.id}', true)">
+                 <i class="fas fa-trash"></i><span>Delete</span>
+               </button>` :
+              `<button class="btn btn-warning" onclick="editPromotion('${promo.id}')">
+                 <i class="fas fa-edit"></i><span>Edit</span>
+               </button>
+               <button class="btn btn-secondary" onclick="archivePromotion('${promo.id}')">
+                 <i class="fas fa-archive"></i><span>Archive</span>
+               </button>
+               <button class="btn btn-danger" onclick="deletePromotion('${promo.id}', false)">
+                 <i class="fas fa-trash"></i><span>Delete</span>
+               </button>`
+            }
+          </div>
+        </div>
+      `;
+      
+      return card;
+    }
+
+    // Update statistics
+    function updateStats() {
+      document.getElementById('totalPromotions').textContent = promotions.length + archivedPromotions.length;
+      document.getElementById('activePromotions').textContent = promotions.length;
+      document.getElementById('archivedPromotions').textContent = archivedPromotions.length;
+    }
+
+    // Show alert
+    function showAlert(message, type = 'success') {
+      const container = document.getElementById('alertContainer');
+      if (!container) return;
+      
+      container.innerHTML = `<div class="alert alert-${type}">${escapeHtml(message)}</div>`;
+      
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 5000);
+    }
+
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Open modal
+    window.openModal = function(promoId = null) {
+      editingId = promoId;
+      const modal = document.getElementById('promoModal');
+      const form = document.getElementById('promoForm');
+      const title = document.getElementById('modalTitle');
+      const saveBtn = document.getElementById('saveBtn');
+      const saveBtnText = document.getElementById('saveBtnText');
+      
+      if (promoId) {
+        // Editing existing promotion
+        const promo = promotions.find(p => p.id === promoId);
+        if (promo) {
+          title.textContent = 'Edit Promotion';
+          document.getElementById('promoTitle').value = promo.title;
+          document.getElementById('promoDesc').value = promo.desc;
+          document.getElementById('promoImageUrl').value = promo.imageUrl || '';
+          document.getElementById('promoStart').value = promo.start;
+          document.getElementById('promoEnd').value = promo.end;
+          saveBtnText.textContent = 'Update';
+        }
+      } else {
+        // Adding new promotion
+        title.textContent = 'Add Promotion';
+        form.reset();
+        saveBtnText.textContent = 'Save';
+      }
+      
+      modal.style.display = 'flex';
+    };
+
+    // Close modal
+    window.closeModal = function() {
+      const modal = document.getElementById('promoModal');
+      const form = document.getElementById('promoForm');
+      
+      modal.style.display = 'none';
+      form.reset();
+      editingId = null;
+      document.getElementById('alertContainer').innerHTML = '';
+    };
+
+    // Form submission
+    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('promoTitle').value.trim();
+      const desc = document.getElementById('promoDesc').value.trim();
+      const imageInput = document.getElementById('promoImage');
+      const imageUrl = document.getElementById('promoImageUrl').value.trim();
+      const start = document.getElementById('promoStart').value;
+      const end = document.getElementById('promoEnd').value;
+      
+      if (!title || !desc || !start || !end) {
+        showAlert('Please fill out all required fields.', 'danger');
+        return;
+      }
+      
+      if (new Date(start) >= new Date(end)) {
+        showAlert('End date must be after start date.', 'danger');
+        return;
+      }
+      
+      const saveBtn = document.getElementById('saveBtn');
+      const saveBtnText = document.getElementById('saveBtnText');
+      
+      saveBtn.disabled = true;
+      saveBtnText.innerHTML = '<span class="loading"></span> Saving...';
+      
+      try {
+        let imageUrlFinal = imageUrl;
+        
+        // Handle image upload with validation
+        if (imageInput.files && imageInput.files[0]) {
+          const file = imageInput.files[0];
+          // Validate file type
+          if (!file.type.startsWith('image/')) {
+            showAlert('Please select a valid image file', 'danger');
+            return;
+          }
+          // Validate file size (max 10MB for better flexibility)
+          if (file.size > 10 * 1024 * 1024) {
+            showAlert('Image file is too large. Please select an image smaller than 10MB', 'danger');
+            return;
+          }
+          const reader = new FileReader();
+          imageUrlFinal = await new Promise((resolve, reject) => {
+            reader.onload = (e) => resolve(e.target.result);
+            reader.onerror = () => reject(new Error('Error reading image file'));
+            reader.readAsDataURL(file);
+          });
+        }
+        
+        const promoData = {
+          title,
+          desc,
+          imageUrl: imageUrlFinal,
+          start,
+          end,
+          createdAt: editingId ? undefined : new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          archived: false
+        };
+        
+        if (editingId) {
+          // Update existing promotion
+          await set(ref(database, `promotions/${editingId}`), promoData);
+          showAlert('Promotion updated successfully!', 'success');
+        } else {
+          // Add new promotion
+          const newPromoRef = push(ref(database, 'promotions'));
+          await set(newPromoRef, promoData);
+          showAlert('Promotion added successfully!', 'success');
+        }
+        
+        closeModal();
+        
+      } catch (error) {
+        console.error('Error saving promotion:', error);
+        showAlert('Error saving promotion: ' + error.message, 'danger');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtnText.textContent = editingId ? 'Update' : 'Save';
+      }
+    });
+
+    // Edit promotion
+    window.editPromotion = function(promoId) {
+      openModal(promoId);
+    };
+
+    // Archive promotion
+    window.archivePromotion = async function(promoId) {
+      if (!confirm('Are you sure you want to archive this promotion?')) return;
+      
+      try {
+        const promo = promotions.find(p => p.id === promoId);
+        if (promo) {
+          const archivedData = {
+            ...promo,
+            archived: true,
+            archivedAt: new Date().toISOString()
+          };
+          
+          await set(ref(database, `promotions/archived/${promoId}`), archivedData);
+          await remove(ref(database, `promotions/${promoId}`));
+          
+          showAlert('Promotion archived successfully!', 'success');
+        }
+      } catch (error) {
+        console.error('Error archiving promotion:', error);
+        showAlert('Error archiving promotion: ' + error.message, 'danger');
+      }
+    };
+
+    // Restore promotion
+    window.restorePromotion = async function(promoId) {
+      if (!confirm('Are you sure you want to restore this promotion?')) return;
+      
+      try {
+        const promo = archivedPromotions.find(p => p.id === promoId);
+        if (promo) {
+          const restoredData = {
+            ...promo,
+            archived: false,
+            restoredAt: new Date().toISOString()
+          };
+          
+          await set(ref(database, `promotions/${promoId}`), restoredData);
+          await remove(ref(database, `promotions/archived/${promoId}`));
+          
+          showAlert('Promotion restored successfully!', 'success');
+        }
+      } catch (error) {
+        console.error('Error restoring promotion:', error);
+        showAlert('Error restoring promotion: ' + error.message, 'danger');
+      }
+    };
+
+    // Delete promotion
+    window.deletePromotion = async function(promoId, isArchived = false) {
+      if (!confirm('Are you sure you want to permanently delete this promotion? This action cannot be undone.')) return;
+      
+      try {
+        const path = isArchived ? `promotions/archived/${promoId}` : `promotions/${promoId}`;
+        await remove(ref(database, path));
+        
+        showAlert('Promotion deleted successfully!', 'success');
+      } catch (error) {
+        console.error('Error deleting promotion:', error);
+        showAlert('Error deleting promotion: ' + error.message, 'danger');
+      }
+    };
+
+    // Auto-archive expired promotions
+    async function autoArchiveExpired() {
+      const now = new Date().toISOString().slice(0, 10);
+      let archivedCount = 0;
+      
+      console.log('Checking for expired promotions...');
+      
+      // Get fresh data from database to ensure we have the latest promotions
+      try {
+        const promotionsSnapshot = await get(ref(database, 'promotions'));
+        const currentPromotions = promotionsSnapshot.val() || {};
+        
+        const expiredPromotions = Object.entries(currentPromotions)
+          .filter(([id, promo]) => {
+            return promo.end < now && !promo.archived;
+          });
+        
+        if (expiredPromotions.length === 0) {
+          console.log('No expired promotions found');
+          return;
+        }
+        
+        console.log(`Found ${expiredPromotions.length} expired promotion(s) to archive`);
+        
+        // Archive each expired promotion
+        for (const [promoId, promo] of expiredPromotions) {
+          try {
+            const archivedData = {
+              ...promo,
+              archived: true,
+              archivedAt: new Date().toISOString(),
+              autoArchived: true,
+              originalId: promoId
+            };
+            
+            // Move to archived section
+            await set(ref(database, `promotions/archived/${promoId}`), archivedData);
+            await remove(ref(database, `promotions/${promoId}`));
+            
+            archivedCount++;
+            console.log(`Auto-archived expired promotion: ${promo.title}`);
+            
+            // Show notification to user
+            showAlert(`Auto-archived expired promotion: "${promo.title}"`, 'warning');
+            
+          } catch (error) {
+            console.error(`Error auto-archiving promotion ${promo.title}:`, error);
+          }
+        }
+        
+        if (archivedCount > 0) {
+          console.log(`Successfully auto-archived ${archivedCount} expired promotion(s)`);
+          // Update stats after archiving
+          updateStats();
+        }
+        
+      } catch (error) {
+        console.error('Error during auto-archive process:', error);
+      }
+    }
+
+    // Enhanced auto-archive with better scheduling
+    function startAutoArchiveScheduler() {
+      // Check immediately when page loads
+      setTimeout(autoArchiveExpired, 3000);
+      
+      // Check every 15 minutes for more responsive archiving
+      setInterval(autoArchiveExpired, 15 * 60 * 1000);
+      
+      // Also check every hour for safety
+      setInterval(autoArchiveExpired, 60 * 60 * 1000);
+      
+      console.log('Auto-archive scheduler started');
+    }
+
+    // Start the auto-archive scheduler
+    startAutoArchiveScheduler();
+  </script>
+</body>
+</html>

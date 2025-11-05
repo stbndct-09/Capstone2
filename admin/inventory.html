@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --accent-pink: #e295b7;
+      --soft-bg: #f5f5f5;
+      --white: #ffffff;
+      --gray: #5f6368;
+      --light-gray: #eaeaea;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --shadow-hover: rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--soft-bg);
+      margin: 0;
+      padding: 0;
+      color: var(--gray);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--accent-pink);
+      padding: 20px;
+      color: white;
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-content h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 400;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 16px 20px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--secondary-text);
+      transition: all 0.2s ease;
+    }
+
+    .tab-button.active {
+      background: var(--primary-pink);
+      color: var(--white);
+    }
+
+    .tab-button:hover:not(.active) {
+      background: var(--light-pink);
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--light-pink);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--dark-text);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: 1px solid #d18599;
+      border-radius: 4px;
+      background: #d18599;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #b86a87;
+      border-color: #b86a87;
+    }
+
+    .btn-primary {
+      background: #d18599;
+      color: #fff;
+      border-color: #d18599;
+    }
+
+    .btn-primary:hover {
+      background: #b86a87;
+      border-color: #b86a87;
+    }
+
+    .date-range {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .date-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: var(--light-pink);
+      font-weight: 600;
+      color: var(--dark-text);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .badge-completed {
+      background: #e8f5e8;
+      color: var(--success);
+    }
+
+    .badge-failed {
+      background: #fce8e6;
+      color: var(--danger);
+    }
+
+    .badge-active {
+      background: #fff3e0;
+      color: var(--warning);
+    }
+
+    .badge-cancelled {
+      background: #fce8e6;
+      color: var(--danger);
+    }
+
+    .badge-rescheduled {
+      background: #fff3e0;
+      color: var(--warning);
+    }
+
+
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      border-top-color: var(--primary-pink);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--secondary-text);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .status-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      background: var(--white);
+      color: var(--secondary-text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--primary-pink);
+      color: var(--white);
+      border-color: var(--primary-pink);
+    }
+
+    .filter-btn:hover:not(.active) {
+      background: var(--light-pink);
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .header-stats {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .date-range {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 8px 12px;
+      }
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="header-stats">
+        <div class="stat-item">
+          <span class="stat-value" id="totalAppointments">0</span>
+          <span>Appointments</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="totalReservations">0</span>
+          <span>Reservations</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+  <div class="tab-bar">
+      <button class="tab-button active" id="tabAppointments">Appointments</button>
+      <button class="tab-button" id="tabReservations">Reservations</button>
+      <button class="tab-button" id="tabProducts">Products</button>
+      <button class="tab-button" id="tabServices">Services</button>
+  </div>
+
+    <!-- Appointments Tab -->
+    <div class="card" id="appointmentsTab">
+      <div class="card-header">
+  <h3><span style="display:inline-block;vertical-align:middle;margin-right:8px;"><svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 3v4M8 3v4M3 9h18"/></svg></span>Appointments Overview</h3>
+        <div class="controls">
+          <input type="text" id="apptCustomerSearchInput" class="search-input" placeholder="Search customer name...">
+          <button class="btn btn-primary" id="searchAppointments">Search</button>
+          <div class="date-range">
+            <input type="date" id="apptStartDate" class="date-input">
+            <span>to</span>
+            <input type="date" id="apptEndDate" class="date-input">
+            <button class="btn" id="clearApptDates">Clear</button>
+          </div>
+          <button class="btn btn-primary" id="toggleApptView">Summary View</button>
+        </div>
+      </div>
+
+      <div class="status-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="rescheduled">Rescheduled</button>
+        <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+        <select id="sourceCategoryFilter" class="filter-select">
+          <option value="all">All Sources</option>
+        </select>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Customer</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Price</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <div>Loading appointments...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+    </div>
+
+      <div class="summary-card" id="appointmentsSummary" style="display: none;">
+        <h4>Service Summary</h4>
+        <div class="table-container">
+          <table>
+          <thead>
+            <tr>
+                <th>Service</th>
+                <th>Count</th>
+                <th>Revenue</th>
+            </tr>
+          </thead>
+            <tbody id="appointmentsSummaryBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+
+    <!-- Reservations Tab -->
+    <div class="card" id="reservationsTab" style="display: none;">
+      <div class="card-header">
+  <h3><span style="display:inline-block;vertical-align:middle;margin-right:8px;"><svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8"/></svg></span>Reservations Overview</h3>
+        <div class="controls">
+          <input type="text" id="resCustomerSearchInput" class="search-input" placeholder="Search customer name...">
+          <button class="btn btn-primary" id="searchReservations">Search</button>
+          <div class="date-range">
+            <input type="date" id="resStartDate" class="date-input">
+            <span>to</span>
+            <input type="date" id="resEndDate" class="date-input">
+            <button class="btn" id="clearResDates">Clear</button>
+          </div>
+          <button class="btn btn-primary" id="toggleResView">Summary View</button>
+        </div>
+      </div>
+
+      <div class="status-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="failed">Failed</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Status</th>
+              <th>Total Price</th>
+            </tr>
+          </thead>
+          <tbody id="reservationsTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <div>Loading reservations...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-card" id="reservationsSummary" style="display: none;">
+        <h4>Product Summary</h4>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Stock Left</th>
+                <th>Sales (Units)</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="reservationsSummaryBody"></tbody>
+          </table>
+        </div>
+    </div>
+  </div>
+
+    <!-- Products Tab -->
+    <div class="card" id="productsTab" style="display: none;">
+      <div class="card-header">
+  <h3><span style="display:inline-block;vertical-align:middle;margin-right:8px;"><svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 3v4M8 3v4"/></svg></span>Products Overview</h3>
+        <div class="controls">
+          <input type="text" id="productSearchInput" class="search-input" placeholder="Search products...">
+          <button class="btn btn-primary" id="refreshProducts">Refresh</button>
+            <div class="date-range">
+              <input type="date" id="productStartDate" class="date-input">
+              <span>to</span>
+              <input type="date" id="productEndDate" class="date-input">
+              <button class="btn" id="clearProductDates">Clear</button>
+            </div>
+      </div>
+    </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Reserved</th>
+              <th>Available</th>
+              <th>Total Sales</th>
+              <th>Revenue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            <tr>
+              <td colspan="9" class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <div>Loading products...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Products Revenue Summary -->
+      <div class="summary-card" id="productsRevenueSummary">
+        <h4>Products Revenue Summary</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-value" id="totalProductsSold">0</span>
+            <span class="summary-label">Total Products Sold</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-value" id="totalProductsRevenue">₱0.00</span>
+            <span class="summary-label">Total Products Revenue</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services Tab -->
+    <div class="card" id="servicesTab" style="display: none;">
+      <div class="card-header">
+  <h3><span style="display:inline-block;vertical-align:middle;margin-right:8px;"><svg width="20" height="20" fill="none" stroke="#e295b7" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/></svg></span>Services Overview</h3>
+        <div class="controls">
+          <input type="text" id="serviceSearchInput" class="search-input" placeholder="Search services...">
+          <button class="btn btn-primary" id="refreshServices">Refresh</button>
+            <div class="date-range">
+              <input type="date" id="serviceStartDate" class="date-input">
+              <span>to</span>
+              <input type="date" id="serviceEndDate" class="date-input">
+              <button class="btn" id="clearServiceDates">Clear</button>
+            </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Service Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Total Completed</th>
+              <th>Revenue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="servicesTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <div>Loading services...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Services Revenue Summary -->
+      <div class="summary-card" id="servicesRevenueSummary">
+        <h4>Services Revenue Summary</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-value" id="totalServicesCompleted">0</span>
+            <span class="summary-label">Total Services Completed</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-value" id="totalServicesRevenue">₱0.00</span>
+            <span class="summary-label">Total Services Revenue</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getDatabase, ref, onValue, get } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBet-y0vGJcfI5QsdOlNCqZKjcAzLbIUuM",
+  authDomain: "capstone2-329da.firebaseapp.com",
+  databaseURL: "https://capstone2-329da-default-rtdb.firebaseio.com",
+  projectId: "capstone2-329da",
+  storageBucket: "capstone2-329da.appspot.com",
+  messagingSenderId: "855749664286",
+  appId: "1:855749664286:web:31f33ce42c0ffa31be980f"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+    const auth = getAuth(app);
+
+// Admin UIDs that are allowed access
+    const allowedAdminUids = [
+      'INyEXlrNO0eJO0mnq8S7v7zpw0r1'
+    ];
+
+    let currentUser = null;
+    let appointments = [];
+    let reservations = [];
+    let products = [];
+    let services = [];
+    let productStartDate = '';
+    let productEndDate = '';
+    let serviceStartDate = '';
+    let serviceEndDate = '';
+    let currentApptFilter = 'all';
+    let currentSourceFilter = 'all';
+    let currentResFilter = 'all';
+    let apptStartDate = '';
+    let apptEndDate = '';
+    let resStartDate = '';
+    let resEndDate = '';
+
+    // Check authentication
+onAuthStateChanged(auth, (user) => {
+  if (!user || !allowedAdminUids.includes(user.uid)) {
+    window.location.href = 'log in.html';
+        return;
+      }
+      currentUser = user;
+      loadData();
+    });
+
+    // Load all data
+    function loadData() {
+      loadAppointments();
+      loadReservations();
+      loadProducts();
+      loadServices();
+    }
+
+    // Load appointments from both admin and user sources
+    function loadAppointments() {
+      console.log('Loading appointments...');
+      
+      // Load admin appointments
+      const adminAppointmentsRef = ref(database, 'appointments');
+      onValue(adminAppointmentsRef, async (snapshot) => {
+        const data = snapshot.val() || {};
+        // Fetch therapist/admin emails for each appointment from realtime database
+        const adminAppointments = await Promise.all(Object.entries(data).map(async ([id, apt]) => {
+          let email = '';
+          let uid = apt.therapistUid || apt.adminUid || apt.source;
+          // Always try to get the email from therapist collection if UID is present
+          if (uid && /^[a-zA-Z0-9]{10,}$/.test(uid)) {
+            try {
+              const therapistSnap = await get(ref(database, `therapist/${uid}`));
+              email = therapistSnap.exists() ? (therapistSnap.val().email || '') : '';
+            } catch (e) {
+              email = '';
+            }
+          } else if (uid && /@/.test(uid)) {
+            // If it's already an email, use it directly
+            email = uid;
+          }
+          return {
+            id,
+            ...apt,
+            // For completed appointments, use completedBy field and extract email
+            source: (apt.status === 'completed' && apt.completedBy)
+              ? (apt.completedBy.match(/\(([^)]+)\)/)?.[1] || apt.completedBy)
+              : (email || 'Unknown')
+          };
+        }));
+        // Load user appointments
+        const userAppointmentsRef = ref(database, 'user_appointments');
+        onValue(userAppointmentsRef, (snapshot) => {
+          const data = snapshot.val() || {};
+          let userAppointments = [];
+          if (data) {
+            Object.keys(data).forEach(userId => {
+              const userAppts = data[userId];
+              if (userAppts) {
+                Object.keys(userAppts).forEach(appointmentId => {
+                  const appointment = userAppts[appointmentId];
+                  userAppointments.push({
+                    id: `${userId}_${appointmentId}`,
+                    ...appointment,
+                    source: appointment.userEmail || userId,
+                    userId: userId,
+                    userAppointmentId: appointmentId
+                  });
+                });
+              }
+            });
+          }
+          appointments = [...adminAppointments, ...userAppointments];
+          renderAppointments();
+          updateStats();
+        }, (error) => {
+          console.error('Error loading user appointments:', error);
+          appointments = adminAppointments;
+          renderAppointments();
+          renderServices(); // Update services with new appointment data
+          updateStats();
+        });
+      }, (error) => {
+        console.error('Error loading admin appointments:', error);
+      });
+    }
+
+    // Load reservations from user_reservations
+    function loadReservations() {
+      console.log('Loading reservations...');
+      
+      const userReservationsRef = ref(database, 'user_reservations');
+      onValue(userReservationsRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        reservations = [];
+        if (data) {
+          Object.keys(data).forEach(userId => {
+            const userReservations = data[userId];
+            if (userReservations) {
+              Object.keys(userReservations).forEach(reservationId => {
+                const reservation = userReservations[reservationId];
+                reservations.push({
+                  id: `${userId}_${reservationId}`,
+                  ...reservation,
+                  source: reservation.userEmail || userId,
+                  userId: userId,
+                  userReservationId: reservationId
+                });
+              });
+            }
+          });
+        }
+        renderReservations();
+        renderProducts(); // Update products with new reservation data
+        updateStats();
+      }, (error) => {
+        console.error('Error loading reservations:', error);
+      });
+    }
+
+    // Load products
+    function loadProducts() {
+      console.log('Loading products...');
+      
+      const productsRef = ref(database, 'products');
+      onValue(productsRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        products = Object.entries(data).map(([id, product]) => ({
+          id,
+          ...product
+        }));
+        renderProducts();
+      }, (error) => {
+        console.error('Error loading products:', error);
+      });
+    }
+
+    // Load services
+    function loadServices() {
+      console.log('Loading services...');
+      
+      const servicesRef = ref(database, 'services');
+      onValue(servicesRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        services = Object.entries(data).map(([id, service]) => ({
+          id,
+          ...service
+        }));
+        renderServices();
+      }, (error) => {
+        console.error('Error loading services:', error);
+      });
+    }
+
+    // Render appointments
+    function renderAppointments() {
+      const tbody = document.getElementById('appointmentsTableBody');
+      if (!tbody) return;
+
+      let filteredAppointments = appointments;
+      // Customer name search filter
+      const apptCustomerSearchInput = document.getElementById('apptCustomerSearchInput');
+      const apptCustomerSearchTerm = apptCustomerSearchInput ? apptCustomerSearchInput.value.trim().toLowerCase() : '';
+      if (apptCustomerSearchTerm) {
+        filteredAppointments = filteredAppointments.filter(apt => {
+          const name = (apt.customer || apt.customerName || '').toLowerCase();
+          return name.includes(apptCustomerSearchTerm);
+        });
+      }
+
+      // Apply date filter
+      if (apptStartDate || apptEndDate) {
+        filteredAppointments = filteredAppointments.filter(apt => {
+          const aptDate = apt.date || apt.createdAt || '';
+          if (apptStartDate && aptDate < apptStartDate) return false;
+          if (apptEndDate && aptDate > apptEndDate) return false;
+          return true;
+        });
+      }
+
+      // Apply status filter
+      if (currentApptFilter !== 'all') {
+        filteredAppointments = filteredAppointments.filter(apt => apt.status === currentApptFilter);
+      }
+
+      // Apply source filter
+      if (currentSourceFilter !== 'all') {
+        filteredAppointments = filteredAppointments.filter(apt => apt.source === currentSourceFilter);
+      }
+
+      // Populate source filter dropdown
+      const sourceSelect = document.getElementById('sourceCategoryFilter');
+      if (sourceSelect) {
+        const sourceSet = new Set(appointments.map(a => a.source).filter(Boolean));
+        sourceSelect.innerHTML = '<option value="all">All Sources</option>';
+        sourceSet.forEach(src => {
+          sourceSelect.innerHTML += `<option value="${src}">${src}</option>`;
+        });
+        sourceSelect.value = currentSourceFilter;
+      }
+
+      if (filteredAppointments.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-calendar-times"></i><div>No appointments found</div></td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = '';
+      filteredAppointments.forEach(apt => {
+        const row = document.createElement('tr');
+        const dateTime = apt.date && apt.time ? `${apt.date} ${apt.time}` : (apt.createdAt || '');
+        const statusBadge = getStatusBadge(apt.status, 'appointment');
+        
+        row.innerHTML = `
+          <td>${escapeHtml(dateTime)}</td>
+          <td>${escapeHtml(apt.customer || apt.customerName || '')}</td>
+          <td>${escapeHtml(apt.service || '')}</td>
+          <td>${statusBadge}</td>
+          <td>₱${Number(apt.price || 0).toFixed(2)}</td>
+          <td>${escapeHtml(apt.source || '')}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Source filter event
+    document.addEventListener('DOMContentLoaded', () => {
+      const sourceSelect = document.getElementById('sourceCategoryFilter');
+      if (sourceSelect) {
+        sourceSelect.addEventListener('change', e => {
+          currentSourceFilter = e.target.value;
+          renderAppointments();
+        });
+      }
+    });
+
+    // Render reservations
+    function renderReservations() {
+      const tbody = document.getElementById('reservationsTableBody');
+      if (!tbody) return;
+
+      let filteredReservations = reservations;
+      // Customer name search filter
+      const resCustomerSearchInput = document.getElementById('resCustomerSearchInput');
+      const resCustomerSearchTerm = resCustomerSearchInput ? resCustomerSearchInput.value.trim().toLowerCase() : '';
+      if (resCustomerSearchTerm) {
+        filteredReservations = filteredReservations.filter(res => {
+          const name = (res.customerName || res.customer || '').toLowerCase();
+          return name.includes(resCustomerSearchTerm);
+        });
+      }
+
+      // Apply date filter
+      if (resStartDate || resEndDate) {
+        filteredReservations = filteredReservations.filter(res => {
+          const resDate = res.reservedAt || res.createdAt || '';
+          if (resStartDate && resDate < resStartDate) return false;
+          if (resEndDate && resDate > resEndDate) return false;
+          return true;
+        });
+      }
+
+      // Apply status filter
+      if (currentResFilter !== 'all') {
+        filteredReservations = filteredReservations.filter(res => res.status === currentResFilter);
+      }
+
+      if (filteredReservations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-shopping-cart"></i><div>No reservations found</div></td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = '';
+      filteredReservations.forEach(res => {
+        const row = document.createElement('tr');
+        const date = res.reservedAt ? new Date(res.reservedAt).toLocaleDateString() : (res.createdAt || '');
+        const statusBadge = getStatusBadge(res.status, 'reservation');
+        const totalPrice = Number(res.totalPrice || 0);
+        
+        row.innerHTML = `
+          <td>${escapeHtml(date)}</td>
+          <td>${escapeHtml(res.customerName || res.customer || '')}</td>
+          <td>${escapeHtml(res.productName || res.product || '')}</td>
+          <td>${res.quantity || 1}</td>
+          <td>${statusBadge}</td>
+          <td>₱${totalPrice.toFixed(2)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render products
+    function renderProducts() {
+      const tbody = document.getElementById('productsTableBody');
+      if (!tbody) return;
+      const searchInput = document.getElementById('productSearchInput');
+      const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+      let filteredProducts = products;
+      if (searchTerm) {
+        filteredProducts = products.filter(product =>
+          (product.name && product.name.toLowerCase().includes(searchTerm)) ||
+          (product.category && product.category.toLowerCase().includes(searchTerm))
+        );
+      }
+
+        // Filter products by reservation date range
+        if (productStartDate || productEndDate) {
+          filteredProducts = filteredProducts.filter(product => {
+            // Find if any completed reservation for this product is within the date range
+            const productReservations = reservations.filter(res =>
+              res.status === 'completed' &&
+              (res.productName === product.name || res.product === product.name)
+            );
+            return productReservations.some(res => {
+              const resDate = res.reservedAt || res.createdAt || '';
+              if (productStartDate && resDate < productStartDate) return false;
+              if (productEndDate && resDate > productEndDate) return false;
+              return true;
+            });
+          });
+        }
+
+      if (filteredProducts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-box"></i><div>No products found</div></td></tr>';
+        updateProductsSummary(0, 0);
+        return;
+      }
+
+      tbody.innerHTML = '';
+      let totalProductsSold = 0;
+      let totalProductsRevenue = 0;
+
+      filteredProducts.forEach(product => {
+        const row = document.createElement('tr');
+        const stock = Number(product.stock || 0);
+        const reserved = Number(product.reservedQuantity || 0);
+        const available = stock - reserved;
+        const statusBadge = available <= 0 ? '<span class="badge badge-failed">Out of Stock</span>' :
+                           available <= 5 ? '<span class="badge badge-active">Low Stock</span>' :
+                           '<span class="badge badge-completed">In Stock</span>';
+        // Calculate total sales and revenue for this product
+        const productReservations = reservations.filter(res => 
+          res.status === 'completed' && 
+          (res.productName === product.name || res.product === product.name)
+        );
+        const totalSales = productReservations.reduce((sum, res) => sum + Number(res.quantity || 1), 0);
+        const totalRevenue = productReservations.reduce((sum, res) => sum + Number(res.totalPrice || 0), 0);
+        // Add to totals
+        totalProductsSold += totalSales;
+        totalProductsRevenue += totalRevenue;
+        row.innerHTML = `
+          <td>${escapeHtml(product.name || '')}</td>
+          <td>${escapeHtml(product.category || '')}</td>
+          <td>₱${Number(product.price || 0).toFixed(2)}</td>
+          <td>${stock}</td>
+          <td>${reserved}</td>
+          <td>${available}</td>
+          <td>${totalSales}</td>
+          <td>₱${totalRevenue.toFixed(2)}</td>
+          <td>${statusBadge}</td>
+        `;
+        tbody.appendChild(row);
+      });
+      // Update products summary
+      updateProductsSummary(totalProductsSold, totalProductsRevenue);
+    }
+
+    // Render services
+    function renderServices() {
+      const tbody = document.getElementById('servicesTableBody');
+      if (!tbody) return;
+      const searchInput = document.getElementById('serviceSearchInput');
+      const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+      let filteredServices = services;
+      if (searchTerm) {
+        filteredServices = services.filter(service =>
+          (service.name && service.name.toLowerCase().includes(searchTerm)) ||
+          (service.category && service.category.toLowerCase().includes(searchTerm))
+        );
+      }
+
+        // Filter services by appointment date range
+        if (serviceStartDate || serviceEndDate) {
+          filteredServices = filteredServices.filter(service => {
+            // Find if any completed appointment for this service is within the date range
+            const serviceAppointments = appointments.filter(apt =>
+              apt.status === 'completed' &&
+              (apt.service === service.name || apt.serviceId === service.id)
+            );
+            return serviceAppointments.some(apt => {
+              const aptDate = apt.date || apt.createdAt || '';
+              if (serviceStartDate && aptDate < serviceStartDate) return false;
+              if (serviceEndDate && aptDate > serviceEndDate) return false;
+              return true;
+            });
+          });
+        }
+
+      if (filteredServices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-concierge-bell"></i><div>No services found</div></td></tr>';
+        updateServicesSummary(0, 0);
+        return;
+      }
+
+      tbody.innerHTML = '';
+      let totalServicesCompleted = 0;
+      let totalServicesRevenue = 0;
+
+      filteredServices.forEach(service => {
+        const row = document.createElement('tr');
+        // Calculate total completed appointments for this service
+        const serviceAppointments = appointments.filter(apt => 
+          apt.status === 'completed' && 
+          (apt.service === service.name || apt.serviceId === service.id)
+        );
+        const totalCompleted = serviceAppointments.length;
+        const totalRevenue = serviceAppointments.reduce((sum, apt) => sum + Number(apt.price || 0), 0);
+        // Add to totals
+        totalServicesCompleted += totalCompleted;
+        totalServicesRevenue += totalRevenue;
+        const statusBadge = totalCompleted > 0 ? '<span class="badge badge-completed">Active</span>' : 
+                           '<span class="badge badge-failed">No Bookings</span>';
+        row.innerHTML = `
+          <td>${escapeHtml(service.name || '')}</td>
+          <td>${escapeHtml(service.category || '')}</td>
+          <td>₱${Number(service.price || 0).toFixed(2)}</td>
+          <td>${totalCompleted}</td>
+          <td>₱${totalRevenue.toFixed(2)}</td>
+          <td>${statusBadge}</td>
+        `;
+        tbody.appendChild(row);
+      });
+      // Update services summary
+      updateServicesSummary(totalServicesCompleted, totalServicesRevenue);
+    }
+
+    // Get status badge HTML
+    function getStatusBadge(status, type) {
+      const statusMap = {
+        'completed': 'badge-completed',
+        'failed': 'badge-failed',
+        'active': 'badge-active',
+        'cancelled': 'badge-cancelled',
+        'rescheduled': 'badge-rescheduled'
+      };
+      
+      const className = statusMap[status] || 'badge-active';
+      return `<span class="badge ${className}">${status || 'Unknown'}</span>`;
+    }
+
+    // Update statistics
+    function updateStats() {
+      const totalAppointments = appointments.length;
+      const totalReservations = reservations.length;
+      
+      const completedAppointments = appointments.filter(apt => apt.status === 'completed');
+      const completedReservations = reservations.filter(res => res.status === 'completed');
+      
+      const appointmentRevenue = completedAppointments.reduce((sum, apt) => sum + Number(apt.price || 0), 0);
+      const reservationRevenue = completedReservations.reduce((sum, res) => sum + Number(res.totalPrice || 0), 0);
+      const totalRevenue = appointmentRevenue + reservationRevenue;
+
+  const totalAppointmentsEl = document.getElementById('totalAppointments');
+  if (totalAppointmentsEl) totalAppointmentsEl.textContent = totalAppointments;
+  const totalReservationsEl = document.getElementById('totalReservations');
+  if (totalReservationsEl) totalReservationsEl.textContent = totalReservations;
+  const totalRevenueEl = document.getElementById('totalRevenue');
+  if (totalRevenueEl) totalRevenueEl.textContent = `₱${totalRevenue.toFixed(2)}`;
+    }
+
+    // Utility function to escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Fix: Add missing updateProductsSummary function
+    function updateProductsSummary(totalSold, totalRevenue) {
+      const totalProductsSoldEl = document.getElementById('totalProductsSold');
+      const totalProductsRevenueEl = document.getElementById('totalProductsRevenue');
+      if (totalProductsSoldEl) {
+        totalProductsSoldEl.textContent = totalSold;
+      }
+      if (totalProductsRevenueEl) {
+        totalProductsRevenueEl.textContent = `₱${totalRevenue.toFixed(2)}`;
+      }
+    }
+
+    // Fix: Add missing updateServicesSummary function
+    function updateServicesSummary(totalCompleted, totalRevenue) {
+      const totalServicesCompletedEl = document.getElementById('totalServicesCompleted');
+      const totalServicesRevenueEl = document.getElementById('totalServicesRevenue');
+      if (totalServicesCompletedEl) {
+        totalServicesCompletedEl.textContent = totalCompleted;
+      }
+      if (totalServicesRevenueEl) {
+        totalServicesRevenueEl.textContent = `₱${totalRevenue.toFixed(2)}`;
+      }
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      // Search customer name in appointments
+      const apptCustomerSearchInput = document.getElementById('apptCustomerSearchInput');
+      const searchAppointmentsBtn = document.getElementById('searchAppointments');
+      if (apptCustomerSearchInput && searchAppointmentsBtn) {
+        searchAppointmentsBtn.addEventListener('click', () => {
+          renderAppointments();
+        });
+        apptCustomerSearchInput.addEventListener('input', () => {
+          renderAppointments();
+        });
+      }
+      // Search customer name in reservations
+      const resCustomerSearchInput = document.getElementById('resCustomerSearchInput');
+      const searchReservationsBtn = document.getElementById('searchReservations');
+      if (resCustomerSearchInput && searchReservationsBtn) {
+        searchReservationsBtn.addEventListener('click', () => {
+          renderReservations();
+        });
+        resCustomerSearchInput.addEventListener('input', () => {
+          renderReservations();
+        });
+      }
+      // Tab switching
+      document.getElementById('tabAppointments').addEventListener('click', () => {
+        showTab('appointments');
+      });
+      
+      document.getElementById('tabReservations').addEventListener('click', () => {
+        showTab('reservations');
+      });
+      
+      document.getElementById('tabProducts').addEventListener('click', () => {
+        showTab('products');
+      });
+      
+      document.getElementById('tabServices').addEventListener('click', () => {
+        showTab('services');
+      });
+
+        // Date filters for products
+        document.getElementById('productStartDate').addEventListener('change', (e) => {
+          productStartDate = e.target.value;
+          renderProducts();
+        });
+        document.getElementById('productEndDate').addEventListener('change', (e) => {
+          productEndDate = e.target.value;
+          renderProducts();
+        });
+        document.getElementById('clearProductDates').addEventListener('click', () => {
+          productStartDate = '';
+          productEndDate = '';
+          document.getElementById('productStartDate').value = '';
+          document.getElementById('productEndDate').value = '';
+          renderProducts();
+        });
+
+        // Date filters for services
+        document.getElementById('serviceStartDate').addEventListener('change', (e) => {
+          serviceStartDate = e.target.value;
+          renderServices();
+        });
+        document.getElementById('serviceEndDate').addEventListener('change', (e) => {
+          serviceEndDate = e.target.value;
+          renderServices();
+        });
+        document.getElementById('clearServiceDates').addEventListener('click', () => {
+          serviceStartDate = '';
+          serviceEndDate = '';
+          document.getElementById('serviceStartDate').value = '';
+          document.getElementById('serviceEndDate').value = '';
+          renderServices();
+        });
+
+      // Date filters
+      document.getElementById('apptStartDate').addEventListener('change', (e) => {
+        apptStartDate = e.target.value;
+        renderAppointments();
+      });
+      
+      document.getElementById('apptEndDate').addEventListener('change', (e) => {
+        apptEndDate = e.target.value;
+        renderAppointments();
+      });
+      
+      document.getElementById('resStartDate').addEventListener('change', (e) => {
+        resStartDate = e.target.value;
+        renderReservations();
+      });
+      
+      document.getElementById('resEndDate').addEventListener('change', (e) => {
+        resEndDate = e.target.value;
+        renderReservations();
+      });
+
+      // Clear date filters
+      document.getElementById('clearApptDates').addEventListener('click', () => {
+        apptStartDate = '';
+        apptEndDate = '';
+        document.getElementById('apptStartDate').value = '';
+        document.getElementById('apptEndDate').value = '';
+        renderAppointments();
+      });
+      
+      document.getElementById('clearResDates').addEventListener('click', () => {
+        resStartDate = '';
+        resEndDate = '';
+        document.getElementById('resStartDate').value = '';
+        document.getElementById('resEndDate').value = '';
+        renderReservations();
+      });
+
+      // Status filters
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const filter = e.target.dataset.filter;
+          const isApptFilter = e.target.closest('#appointmentsTab');
+          
+          if (isApptFilter) {
+            currentApptFilter = filter;
+            document.querySelectorAll('#appointmentsTab [data-filter]').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            renderAppointments();
+    } else {
+            currentResFilter = filter;
+            document.querySelectorAll('#reservationsTab [data-filter]').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            renderReservations();
+          }
+        });
+      });
+
+      // Toggle views
+      document.getElementById('toggleApptView').addEventListener('click', () => {
+        const summary = document.getElementById('appointmentsSummary');
+        const isVisible = summary.style.display !== 'none';
+        summary.style.display = isVisible ? 'none' : 'block';
+        document.getElementById('toggleApptView').textContent = isVisible ? 'Summary View' : 'List View';
+      });
+      
+      document.getElementById('toggleResView').addEventListener('click', () => {
+        const summary = document.getElementById('reservationsSummary');
+        const isVisible = summary.style.display !== 'none';
+        summary.style.display = isVisible ? 'none' : 'block';
+        document.getElementById('toggleResView').textContent = isVisible ? 'Summary View' : 'List View';
+      });
+
+      // Refresh products
+      document.getElementById('refreshProducts').addEventListener('click', () => {
+        loadProducts();
+      });
+
+      // Refresh services
+      document.getElementById('refreshServices').addEventListener('click', () => {
+        loadServices();
+      });
+    });
+
+    // Show tab function
+    function showTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.display = 'none';
+      });
+      
+      // Remove active class from all tab buttons
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Show selected tab
+      const tabElement = document.getElementById(`${tabName}Tab`);
+      if (tabElement) {
+        tabElement.style.display = 'block';
+      }
+      
+      const tabButton = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+      if (tabButton) {
+        tabButton.classList.add('active');
+      }
+    }
+</script>
+</body>
+</html>
