@@ -1,5 +1,18 @@
 {
   "projects": {
     "default": "bvella-skin"
-  }
+  },
+  "targets": {
+    "bvella-skin": {
+      "hosting": {
+        "app": [
+          "flutter-application-1"
+        ],
+        "admin": [
+          "admin-panel"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

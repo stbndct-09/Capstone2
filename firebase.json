@@ -2,8 +2,20 @@
   "database": {
     "rules": "firebase-database-rules-complete-updated.json"
   },
+  "functions": {
+    "source": "functions"
+  },
+  "hosting": {
+    "site": "bvella-admin",
+    "public": "admin",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  },
   "projects": {
-    "default": "capstone2-329da"
+    "default": "bvella-skin"
   },
   "emulators": {
     "auth": {
