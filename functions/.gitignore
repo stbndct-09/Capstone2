@@ -1,0 +1,12 @@
+# Firebase Functions ignores
+node_modules/
+npm-debug.log*
+.env
+.runtimeconfig.json
+.firebase/
+firebase-debug.log
+.eslintrc.cache
+
+# Editor
+.vscode/
+.idea/

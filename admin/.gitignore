@@ -1,0 +1,14 @@
+# Admin (web) local ignores
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+.env
+.firebase/
+firebase-debug.log
+dist/
+build/
+.DS_Store
+
+# Editor directories
+.vscode/
+.idea/
